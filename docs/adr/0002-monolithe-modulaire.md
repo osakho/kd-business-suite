@@ -1,6 +1,6 @@
 # ADR-0002 — Monolithe modulaire
 
-**Statut** : proposé
+**Statut** : accepté (19/12/2026, validation de la phase 1 par Sakho)
 
 ## Contexte
 19 domaines métier (§15), forte exigence d'intégrité (stocks, argent), équipe réduite, réseau et hébergement à

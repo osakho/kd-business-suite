@@ -1,5 +1,9 @@
 # Décisions à valider par Sakho
 
+> **19/12/2026 : Sakho accepte les 12 valeurs proposées.** Elles sont codées comme **paramètres** (module
+> Configuration, `ParametresParDefaut`, et `ReglesParDefaut` pour les seuils D1), jamais en dur : les changer ne
+> demande pas de modifier le code. D5 (plan comptable) reste à confirmer avec l'expert-comptable avant la phase 4.
+
 Le cahier demande de signaler ces points avant de développer (instruction finale). Tant qu'un point n'est pas
 validé, le code utilise la **valeur proposée** comme paramètre modifiable, jamais en dur.
 

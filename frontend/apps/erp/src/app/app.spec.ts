@@ -1,0 +1,72 @@
+import { TestBed } from '@angular/core/testing';
+import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { Router, UrlTree, provideRouter } from '@angular/router';
+import { PROFILS_DEMO, SessionService } from './core/auth/session.service';
+import { exigerPermission } from './core/auth/permission.guard';
+import { idempotenceInterceptor } from './core/api/idempotence.interceptor';
+import { TraductionService } from './core/i18n/traduction.service';
+import { menuPour } from './layout/menu';
+
+const profil = (role: string) => PROFILS_DEMO.find((p) => p.role === role)!;
+
+describe('Socle ERP (F-12)', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    sessionStorage.clear();
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), provideHttpClient(withInterceptors([idempotenceInterceptor])), provideHttpClientTesting()],
+    });
+  });
+
+  it('le menu suit les permissions : le caissier voit les ventes, pas les validations ni l’audit', () => {
+    const session = TestBed.inject(SessionService);
+    session.connecter(profil('CAIS'));
+    const chemins = menuPour((p) => session.aLaPermission(p)).map((e) => e.chemin);
+    expect(chemins).toContain('/ventes');
+    expect(chemins).not.toContain('/validations');
+    expect(chemins).not.toContain('/audit');
+  });
+
+  it("l'administrateur technique ne voit aucune entrée financière (RM-008)", () => {
+    const session = TestBed.inject(SessionService);
+    session.connecter(profil('ADM'));
+    const chemins = menuPour((p) => session.aLaPermission(p)).map((e) => e.chemin);
+    expect(chemins).not.toContain('/ventes');
+    expect(chemins).not.toContain('/caisse');
+    expect(chemins).not.toContain('/validations');
+  });
+
+  it('la garde redirige vers /interdit sans la permission et vers /connexion sans session', () => {
+    const session = TestBed.inject(SessionService);
+    const router = TestBed.inject(Router);
+    const garde = exigerPermission('validations.decider');
+    const executer = () => TestBed.runInInjectionContext(() => garde({} as never, {} as never)) as UrlTree | boolean;
+
+    expect(router.serializeUrl(executer() as UrlTree)).toBe('/connexion');
+    session.connecter(profil('CAIS'));
+    expect(router.serializeUrl(executer() as UrlTree)).toBe('/interdit');
+    session.connecter(profil('PDG'));
+    expect(executer()).toBe(true);
+  });
+
+  it("l'arabe passe le document en RTL", () => {
+    const i18n = TestBed.inject(TraductionService);
+    i18n.changer('ar');
+    TestBed.tick();
+    expect(document.documentElement.dir).toBe('rtl');
+    expect(i18n.t('menu.ventes')).toBe('المبيعات');
+    i18n.changer('fr');
+    TestBed.tick();
+    expect(document.documentElement.dir).toBe('ltr');
+  });
+
+  it('chaque écriture porte une Idempotency-Key, pas les lectures (F-08)', () => {
+    const http = TestBed.inject(HttpClient);
+    const controle = TestBed.inject(HttpTestingController);
+    http.get('/api/x').subscribe();
+    http.post('/api/x', {}).subscribe();
+    expect(controle.expectOne({ method: 'GET' }).request.headers.has('Idempotency-Key')).toBe(false);
+    expect(controle.expectOne({ method: 'POST' }).request.headers.get('Idempotency-Key')).toMatch(/^[0-9a-f-]{36}$/);
+  });
+});

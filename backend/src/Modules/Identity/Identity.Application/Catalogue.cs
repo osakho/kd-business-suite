@@ -1,0 +1,65 @@
+using KdBusiness.Identity.Domain;
+using P = KdBusiness.Contracts.Identity.CodesPermission;
+
+namespace KdBusiness.Identity.Application;
+
+/// <summary>
+/// Catalogue versionné des permissions et des rôles par défaut (extrait de docs/securite/matrice-roles.md).
+/// Phase 2 : sous-ensemble couvrant les modules livrés ; complété module par module.
+/// </summary>
+public static class Catalogue
+{
+    public static IReadOnlyList<Permission> Permissions { get; } =
+    [
+        new(P.OrganisationLire, false),
+        new(P.OrganisationModifier, false),
+        new(P.ParametresLire, false),
+        new(P.ParametresValider, true),
+        new(P.AuditLire, false),
+        new(P.AuditVerifier, false),
+        new(P.UtilisateursGerer, false),
+        new(P.ParametresTechniquesGerer, false),
+        new(P.VentesLire, true),
+        new(P.VentesCreer, true),
+        new(P.VentesAnnuler, true),
+        new(P.RemisesValider, true),
+        new(P.CaisseCloturer, true),
+        new(P.CaisseValiderCloture, true),
+        new(P.StocksLire, false),
+        new(P.StocksMouvementer, false),
+        new(P.PaiementsFournisseursValider, true),
+        new(P.ComptabiliteEcrire, true),
+        new(P.ValidationsDecider, true),
+        new(P.ReglesValidationModifier, true),
+        new(P.TableauBordPdgLire, true),
+    ];
+
+    public static Permission Trouver(string code) => Permissions.Single(p => p.Code == code);
+
+    public static IReadOnlyList<Role> RolesParDefaut()
+    {
+        Role Creer(string code, string libelle, bool technique, params string[] permissions)
+        {
+            var role = new Role(code, libelle, technique, exigeMfa: true);
+            foreach (var p in permissions)
+            {
+                role.Accorder(Trouver(p));
+            }
+
+            return role;
+        }
+
+        return
+        [
+            Creer("PDG", "Président-directeur général", false, P.OrganisationLire, P.ParametresLire, P.ParametresValider, P.AuditLire, P.AuditVerifier,
+                P.UtilisateursGerer, P.VentesLire, P.VentesAnnuler, P.RemisesValider, P.CaisseValiderCloture, P.StocksLire,
+                P.PaiementsFournisseursValider, P.ValidationsDecider, P.ReglesValidationModifier, P.TableauBordPdgLire),
+            Creer("FIN", "Chef financier", false, P.OrganisationLire, P.ParametresLire, P.AuditLire, P.VentesLire, P.CaisseCloturer,
+                P.CaisseValiderCloture, P.PaiementsFournisseursValider, P.ValidationsDecider, P.StocksLire),
+            Creer("CAIS", "Caissier", false, P.OrganisationLire, P.VentesCreer, P.VentesLire, P.CaisseCloturer),
+            Creer("MAG", "Magasinier", false, P.OrganisationLire, P.StocksLire, P.StocksMouvementer),
+            Creer("AUD", "Auditeur", false, P.OrganisationLire, P.ParametresLire, P.AuditLire, P.AuditVerifier, P.VentesLire, P.StocksLire),
+            Creer("ADM", "Administrateur technique", true, P.OrganisationLire, P.OrganisationModifier, P.UtilisateursGerer, P.ParametresTechniquesGerer, P.AuditLire),
+        ];
+    }
+}

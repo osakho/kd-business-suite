@@ -1,0 +1,15 @@
+:host { display: flex; flex-direction: column; min-height: 100vh; }
+.barre {
+  display: flex; align-items: center; gap: .75rem; padding: .6rem 1rem;
+  background: var(--kd-surface); border-block-end: 1px solid var(--kd-bordure);
+}
+.espace { flex: 1; }
+.utilisateur { color: var(--kd-texte-secondaire); font-size: .9rem; }
+.corps { display: flex; flex: 1; }
+.menu {
+  display: flex; flex-direction: column; gap: .25rem; padding: 1rem .5rem; inline-size: 14rem;
+  background: var(--kd-surface); border-inline-end: 1px solid var(--kd-bordure);
+  a { padding: .5rem .75rem; border-radius: .4rem; color: var(--kd-texte); text-decoration: none; }
+  a.actif, a:hover { background: var(--kd-accent-doux); color: var(--kd-accent); }
+}
+main { flex: 1; padding: 1.5rem; }

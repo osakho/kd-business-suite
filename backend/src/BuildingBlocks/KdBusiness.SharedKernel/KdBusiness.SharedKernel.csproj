@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Noyau partagé : AUCUNE dépendance de framework (ni EF Core, ni ASP.NET). Vérifié par Architecture.Tests. -->
+  <PropertyGroup>
+    <RootNamespace>KdBusiness.SharedKernel</RootNamespace>
+  </PropertyGroup>
+</Project>

@@ -1,6 +1,6 @@
 # ADR-0005 — Identité et permissions
 
-**Statut** : proposé
+**Statut** : accepté (19/12/2026, validation de la phase 1 par Sakho)
 
 ## Contexte
 17 rôles (§14), permissions par action (lire, créer, modifier, valider, annuler, exporter, clôturer), isolation

@@ -1,0 +1,24 @@
+/* Thèmes clair / sombre par variables CSS ; propriétés logiques (inline/block) pour le RTL arabe. */
+:root, [data-theme='clair'] {
+  --kd-fond: #f5f6f8;
+  --kd-surface: #ffffff;
+  --kd-bordure: #dde1e6;
+  --kd-texte: #1d2530;
+  --kd-texte-secondaire: #5b6675;
+  --kd-accent: #0b5cad;
+  --kd-accent-doux: #e3eefa;
+  --kd-erreur: #b3261e;
+}
+[data-theme='sombre'] {
+  --kd-fond: #11161d;
+  --kd-surface: #1a212b;
+  --kd-bordure: #2c3542;
+  --kd-texte: #e6eaf0;
+  --kd-texte-secondaire: #9aa6b5;
+  --kd-accent: #6fb1ff;
+  --kd-accent-doux: #1c3550;
+  --kd-erreur: #ff8a80;
+}
+html, body { margin: 0; background: var(--kd-fond); color: var(--kd-texte); font-family: system-ui, 'Segoe UI', 'Noto Sans Arabic', sans-serif; }
+button, select { font: inherit; padding: .4rem .8rem; border-radius: .4rem; border: 1px solid var(--kd-bordure); background: var(--kd-surface); color: var(--kd-texte); cursor: pointer; }
+.erreur { color: var(--kd-erreur); }

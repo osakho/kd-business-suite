@@ -1,0 +1,48 @@
+name: Backend (.NET)
+
+on:
+  pull_request:
+    paths: ["backend/**", ".github/workflows/backend.yml"]
+  push:
+    branches: [master]
+    paths: ["backend/**", ".github/workflows/backend.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: backend/global.json
+      - name: Restauration
+        run: dotnet restore
+      - name: Dépendances vulnérables (bloquant)
+        run: |
+          dotnet list package --vulnerable --include-transitive | tee vuln.txt
+          if grep -q "has the following vulnerable packages" vuln.txt; then exit 1; fi
+      - name: Build (avertissements = erreurs)
+        run: dotnet build --no-restore -c Release
+      - name: Tests (domaine, architecture, intégration SQL Server via Testcontainers)
+        run: dotnet test --no-build -c Release --logger "trx;LogFileName=resultats.trx"
+      - name: Migrations à jour avec le modèle
+        run: |
+          dotnet tool restore
+          dotnet ef migrations has-pending-model-changes -p src/BuildingBlocks/KdBusiness.Infrastructure -c AuditDbContext
+          dotnet ef migrations has-pending-model-changes -p src/Modules/Configuration/Configuration.Persistence -c ConfigurationDbContext
+          dotnet ef migrations has-pending-model-changes -p src/Modules/Organization/Organization.Persistence -c OrganizationDbContext
+
+  image-docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construire les images API et Worker
+        run: |
+          docker build --target api -t kd-api backend
+          docker build --target worker -t kd-worker backend
