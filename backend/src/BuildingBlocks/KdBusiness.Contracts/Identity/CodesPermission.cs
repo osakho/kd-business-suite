@@ -1,0 +1,30 @@
+namespace KdBusiness.Contracts.Identity;
+
+/// <summary>
+/// Codes de permission « ressource.action » publiés pour que chaque module protège ses endpoints sans dépendre
+/// du module Identité. Le catalogue complet (financière ou non) est dans Identity.Application.
+/// </summary>
+public static class CodesPermission
+{
+    public const string OrganisationLire = "organisation.lire";
+    public const string OrganisationModifier = "organisation.modifier";
+    public const string ParametresLire = "parametres.lire";
+    public const string ParametresValider = "parametres.valider";
+    public const string AuditLire = "audit.lire";
+    public const string AuditVerifier = "audit.verifier";
+    public const string UtilisateursGerer = "utilisateurs.gerer";
+    public const string ParametresTechniquesGerer = "parametres-techniques.gerer";
+    public const string VentesLire = "ventes.lire";
+    public const string VentesCreer = "ventes.creer";
+    public const string VentesAnnuler = "ventes.annuler";
+    public const string RemisesValider = "remises.valider";
+    public const string CaisseCloturer = "caisse.cloturer";
+    public const string CaisseValiderCloture = "caisse.valider-cloture";
+    public const string StocksLire = "stocks.lire";
+    public const string StocksMouvementer = "stocks.mouvementer";
+    public const string PaiementsFournisseursValider = "paiements-fournisseurs.valider";
+    public const string ComptabiliteEcrire = "comptabilite.ecrire";
+    public const string ValidationsDecider = "validations.decider";
+    public const string ReglesValidationModifier = "regles-validation.modifier";
+    public const string TableauBordPdgLire = "tableau-bord-pdg.lire";
+}

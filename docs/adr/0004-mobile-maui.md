@@ -1,6 +1,6 @@
 # ADR-0004 — Application mobile en .NET MAUI
 
-**Statut** : proposé
+**Statut** : accepté (19/12/2026, validation de la phase 1 par Sakho)
 
 ## Contexte
 Une application Android/iOS pour client, livreur, responsable, PDG, avec un mode hors ligne contrôlé pour le

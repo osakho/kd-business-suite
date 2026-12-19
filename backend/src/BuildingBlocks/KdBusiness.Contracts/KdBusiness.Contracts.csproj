@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Contrats publics entre modules : événements d'intégration et interfaces publiées. Aucun type interne d'un module. -->
+  <ItemGroup>
+    <ProjectReference Include="..\KdBusiness.SharedKernel\KdBusiness.SharedKernel.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,40 @@
+<Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/src/BuildingBlocks/">
+    <Project Path="src/BuildingBlocks/KdBusiness.Contracts/KdBusiness.Contracts.csproj" />
+    <Project Path="src/BuildingBlocks/KdBusiness.Infrastructure/KdBusiness.Infrastructure.csproj" />
+    <Project Path="src/BuildingBlocks/KdBusiness.SharedKernel/KdBusiness.SharedKernel.csproj" />
+  </Folder>
+  <Folder Name="/src/Host/">
+    <Project Path="src/Host/KdBusiness.Api/KdBusiness.Api.csproj" />
+    <Project Path="src/Host/KdBusiness.Worker/KdBusiness.Worker.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/" />
+  <Folder Name="/src/Modules/Approvals/">
+    <Project Path="src/Modules/Approvals/Approvals.Domain/Approvals.Domain.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Configuration/">
+    <Project Path="src/Modules/Configuration/Configuration.Api/Configuration.Api.csproj" />
+    <Project Path="src/Modules/Configuration/Configuration.Domain/Configuration.Domain.csproj" />
+    <Project Path="src/Modules/Configuration/Configuration.Persistence/Configuration.Persistence.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Identity/">
+    <Project Path="src/Modules/Identity/Identity.Application/Identity.Application.csproj" />
+    <Project Path="src/Modules/Identity/Identity.Domain/Identity.Domain.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Organization/">
+    <Project Path="src/Modules/Organization/Organization.Api/Organization.Api.csproj" />
+    <Project Path="src/Modules/Organization/Organization.Application/Organization.Application.csproj" />
+    <Project Path="src/Modules/Organization/Organization.Domain/Organization.Domain.csproj" />
+    <Project Path="src/Modules/Organization/Organization.Persistence/Organization.Persistence.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Approvals.Domain.Tests/Approvals.Domain.Tests.csproj" />
+    <Project Path="tests/Architecture.Tests/Architecture.Tests.csproj" />
+    <Project Path="tests/Configuration.Domain.Tests/Configuration.Domain.Tests.csproj" />
+    <Project Path="tests/Identity.Domain.Tests/Identity.Domain.Tests.csproj" />
+    <Project Path="tests/Integration.Tests/Integration.Tests.csproj" />
+    <Project Path="tests/KdBusiness.SharedKernel.Tests/KdBusiness.SharedKernel.Tests.csproj" />
+    <Project Path="tests/Organization.Domain.Tests/Organization.Domain.Tests.csproj" />
+  </Folder>
+</Solution>

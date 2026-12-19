@@ -1,0 +1,28 @@
+import { Routes } from '@angular/router';
+import { Permissions } from './core/auth/permissions';
+import { exigerConnexion, exigerPermission } from './core/auth/permission.guard';
+import { Shell } from './layout/shell';
+
+export const routes: Routes = [
+  { path: 'connexion', loadComponent: () => import('./pages/connexion/connexion').then((m) => m.Connexion) },
+  {
+    path: '',
+    component: Shell,
+    canActivate: [exigerConnexion],
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'tableau-bord' },
+      {
+        path: 'tableau-bord',
+        canActivate: [exigerPermission(Permissions.organisationLire)],
+        loadComponent: () => import('./pages/tableau-bord/tableau-bord').then((m) => m.TableauBord),
+      },
+      {
+        path: 'organisation',
+        canActivate: [exigerPermission(Permissions.organisationLire)],
+        loadComponent: () => import('./pages/organisation/organisation').then((m) => m.Organisation),
+      },
+      { path: 'interdit', loadComponent: () => import('./pages/interdit/interdit').then((m) => m.Interdit) },
+      { path: '**', redirectTo: 'tableau-bord' },
+    ],
+  },
+];

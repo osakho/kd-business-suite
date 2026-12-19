@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><RootNamespace>KdBusiness.Approvals.Domain</RootNamespace></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\BuildingBlocks\KdBusiness.SharedKernel\KdBusiness.SharedKernel.csproj" />
+  </ItemGroup>
+</Project>

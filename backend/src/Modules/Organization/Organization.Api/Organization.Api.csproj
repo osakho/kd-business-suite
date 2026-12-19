@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><RootNamespace>KdBusiness.Organization.Api</RootNamespace></PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Organization.Application\Organization.Application.csproj" />
+    <ProjectReference Include="..\Organization.Persistence\Organization.Persistence.csproj" />
+  </ItemGroup>
+</Project>

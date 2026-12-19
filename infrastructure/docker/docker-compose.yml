@@ -1,0 +1,54 @@
+# Environnement de développement local (F-02). NE PAS utiliser tel quel en production.
+# Démarrage : cp .env.exemple .env  (puis choisir un mot de passe)  &&  docker compose up -d --build
+# Vérification : curl http://localhost:5080/health  → Healthy
+name: kd-business
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${SQL_SA_MOT_DE_PASSE:?définir SQL_SA_MOT_DE_PASSE dans .env}
+      TZ: Africa/Nouakchott
+    ports: ["1433:1433"]
+    volumes: [sqldata:/var/opt/mssql]
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q 'SELECT 1' || exit 1"]
+      interval: 10s
+      retries: 12
+      start_period: 20s
+
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+
+  # Fournisseur d'identité OIDC (décision D10 : Keycloak auto-hébergé). Profil optionnel : docker compose --profile identite up
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    profiles: [identite]
+    command: ["start-dev"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_MOT_DE_PASSE:-admin}
+    ports: ["8081:8080"]
+
+  api:
+    build: { context: ../../backend, target: api }
+    depends_on:
+      sqlserver: { condition: service_healthy }
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__KdBusiness: "Server=sqlserver;Database=KdBusiness;User Id=sa;Password=${SQL_SA_MOT_DE_PASSE};TrustServerCertificate=True"
+      Authentification__Autorite: http://keycloak:8080/realms/kd
+    ports: ["5080:8080"]
+
+  worker:
+    build: { context: ../../backend, target: worker }
+    depends_on:
+      api: { condition: service_started }
+    environment:
+      DOTNET_ENVIRONMENT: Development
+      ConnectionStrings__KdBusiness: "Server=sqlserver;Database=KdBusiness;User Id=sa;Password=${SQL_SA_MOT_DE_PASSE};TrustServerCertificate=True"
+
+volumes:
+  sqldata:

@@ -62,4 +62,19 @@ qui est responsable de chaque opération**.
 - Ne jamais committer de secret (chaînes de connexion, clés). Utiliser `dotnet user-secrets` en local.
 
 ## Commandes
-Pas encore de code (phase 1 = conception). Les commandes de build/test seront ajoutées ici en phase 2.
+| Besoin | Commande (depuis la racine) |
+|---|---|
+| Build backend | `cd backend && dotnet build` (avertissements = erreurs) |
+| Tests backend | `cd backend && dotnet test` (Docker requis : Testcontainers lance SQL Server) |
+| Un seul projet de tests | `dotnet test backend/tests/Integration.Tests` |
+| Nouvelle migration | `cd backend && dotnet tool restore && dotnet ef migrations add <Nom> -p src/Modules/<M>/<M>.Persistence -c <M>DbContext -o Migrations` |
+| Frontend | `cd frontend && npm ci && npm run build && npm test -- --watch=false` |
+| Environnement local | `cd infrastructure/docker && docker compose up -d sqlserver redis` |
+
+## Ajouter un module (recette)
+1. `Modules/<M>/<M>.Domain` (réf. SharedKernel seulement), `.Application`, `.Persistence`, `.Api`.
+2. Le DbContext **hérite de `ModuleDbContext`** (filtre société, audit chaîné, outbox, garde registre : automatiques).
+3. Migration initiale + RLS : `RowLevelSecurity.CreerPredicat/CreerPolitique` pour chaque table à `SocieteId`.
+4. Endpoints : `.ExigerPermission(CodesPermission.X)` sur **chacun** (sinon test rouge) ; `.ExigerIdempotence()` sur
+   les écritures d'argent et de synchronisation.
+5. Ajouter le module dans `Composition.Modules` (API) et dans le Worker ; ajouter son nom dans `Architecture.Tests`.

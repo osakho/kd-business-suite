@@ -13,24 +13,24 @@ Chaque story a des critères d'acceptation testables et cite les règles `RM-xxx
 | P1-05 | Analyse des menaces | livré (première version) |
 | P1-06 | Backlog priorisé | livré |
 | P1-07 | Cas d'utilisation détaillés (POS, clôture, réception, provision) | à faire |
-| P1-08 | Réponses aux décisions D1–D12 | en attente de Sakho |
+| P1-08 | Réponses aux décisions D1–D12 | accepté (19/12/2026) |
 
-## Phase 2 — Fondations (prochain lot)
-| ID | Story | Prio | Taille | Critères d'acceptation |
-|---|---|---|---|---|
-| F-01 | Squelette backend .NET 10 (solution, SharedKernel, Host, 1 module exemple) | M | M | `dotnet build` et `dotnet test` passent en CI ; tests d'architecture actifs |
-| F-02 | Docker Compose dev (SQL Server, Redis, API) | M | S | `docker compose up` puis `/health` répond 200 |
-| F-03 | CI GitHub Actions (build, tests, scan secrets, dépendances) | M | S | PR bloquée si rouge |
-| F-04 | Organisation : groupe, sociétés, sites, caisses | M | M | 2 sociétés seedées (KDM, KDB) |
-| F-05 | Identité OIDC + JWT + MFA, permissions `ressource.action` | M | L | endpoint sans policy = test rouge ; admin ne peut pas recevoir de permission financière (RM-008) |
-| F-06 | Isolation multi-sociétés (filtre EF + RLS) | M | M | test : utilisateur KDM ne lit aucune donnée KDB (§16 accès inter-sociétés) |
-| F-07 | Journal d'audit chaîné append-only | M | M | toute écriture produit une ligne ; altération détectée (RM-001, RM-704) |
-| F-08 | Idempotence des commandes d'écriture | M | S | même `Idempotency-Key` → même réponse, une seule écriture |
-| F-09 | Outbox + Worker + planificateur fuseau Nouakchott | M | M | événement publié une seule fois ; job 18 h 30 déclenché à l'heure locale |
-| F-10 | Paramètres métier audités, séquences de documents | M | S | numéros uniques sous concurrence |
-| F-11 | Moteur de validation (règles, demandes, décisions) | M | L | créateur ne peut pas valider (RM-007) ; seuil PDG respecté (RM-702) |
-| F-12 | Squelette Angular (auth, i18n FR/AR-RTL/EN, thèmes clair/sombre, client API généré) | M | M | connexion + menu selon permissions |
-| F-13 | Serilog + OpenTelemetry + corrélation | S | S | `CorrelationId` visible du front à l'audit |
+## Phase 2 — Fondations (en cours)
+| ID | Story | Prio | Taille | Critères d'acceptation | Statut |
+|---|---|---|---|---|---|
+| F-01 | Squelette backend .NET 10 (solution, SharedKernel, Host, 1 module exemple) | M | M | `dotnet build` et `dotnet test` passent en CI ; tests d'architecture actifs | livré |
+| F-02 | Docker Compose dev (SQL Server, Redis, API) | M | S | `docker compose up` puis `/health` répond 200 | livré (API lancée en local contre SQL Server du compose ; image Docker construite en CI) |
+| F-03 | CI GitHub Actions (build, tests, scan secrets, dépendances) | M | S | PR bloquée si rouge | livré (protection de branche à activer dans GitHub) |
+| F-04 | Organisation : groupe, sociétés, sites, caisses | M | M | 2 sociétés seedées (KDM, KDB) | livré (groupe, KDM, KDB, sites, caisse ; API lecture + création de site) |
+| F-05 | Identité OIDC + JWT + MFA, permissions `ressource.action` | M | L | endpoint sans policy = test rouge ; admin ne peut pas recevoir de permission financière (RM-008) | partiel : permissions, refus par défaut, RM-008 en domaine ; OIDC à brancher sur Keycloak, persistance des rôles à faire |
+| F-06 | Isolation multi-sociétés (filtre EF + RLS) | M | M | test : utilisateur KDM ne lit aucune donnée KDB (§16 accès inter-sociétés) | livré (filtre EF + RLS + blocage d'écriture, testé) |
+| F-07 | Journal d'audit chaîné append-only | M | M | toute écriture produit une ligne ; altération détectée (RM-001, RM-704) | livré |
+| F-08 | Idempotence des commandes d'écriture | M | S | même `Idempotency-Key` → même réponse, une seule écriture | livré |
+| F-09 | Outbox + Worker + planificateur fuseau Nouakchott | M | M | événement publié une seule fois ; job 18 h 30 déclenché à l'heure locale | livré (planificateur maison, cf. ADR-0006) |
+| F-10 | Paramètres métier audités, séquences de documents | M | S | numéros uniques sous concurrence | livré (paramètres en lecture ; modification validée à faire) |
+| F-11 | Moteur de validation (règles, demandes, décisions) | M | L | créateur ne peut pas valider (RM-007) ; seuil PDG respecté (RM-702) | partiel : domaine + tests ; persistance et API à faire |
+| F-12 | Squelette Angular (auth, i18n FR/AR-RTL/EN, thèmes clair/sombre, client API généré) | M | M | connexion + menu selon permissions | partiel : squelette, menu, i18n, thèmes ; connexion OIDC et client API généré à faire |
+| F-13 | Serilog + OpenTelemetry + corrélation | S | S | `CorrelationId` visible du front à l'audit | partiel : Serilog, OpenTelemetry, corrélation jusqu'à l'audit ; export OTLP à brancher |
 
 ## Phase 3 — Marchandises et ventes
 | ID | Story | Prio | Taille | Règles |

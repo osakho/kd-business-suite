@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><RootNamespace>KdBusiness.Configuration.Persistence</RootNamespace></PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Configuration.Domain\Configuration.Domain.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\KdBusiness.Infrastructure\KdBusiness.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

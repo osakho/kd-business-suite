@@ -1,6 +1,6 @@
 # ADR-0001 — Monorepo au démarrage
 
-**Statut** : proposé (à valider par Sakho)
+**Statut** : accepté (19/12/2026, validation de la phase 1 par Sakho)
 
 ## Contexte
 Le cahier (§16) prévoit une organisation GitHub avec 5 dépôts (backend, frontend, mobile, infrastructure,

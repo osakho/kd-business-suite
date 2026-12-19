@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\BuildingBlocks\KdBusiness.SharedKernel\KdBusiness.SharedKernel.csproj" />
+  </ItemGroup>
+</Project>

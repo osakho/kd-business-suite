@@ -1,6 +1,6 @@
 # ADR-0003 — Registre de mouvements immuables
 
-**Statut** : proposé
+**Statut** : accepté (19/12/2026, validation de la phase 1 par Sakho)
 
 ## Contexte
 Cahier §4 : « aucun ajustement direct de quantité ». §6 et §15 : écritures financières immuables, corrections
