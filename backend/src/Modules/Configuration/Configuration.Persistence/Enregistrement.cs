@@ -13,6 +13,7 @@ public static class Enregistrement
         services.AjouterModuleDbContext<ConfigurationDbContext>(configuration, ConfigurationDbContext.NomSchema);
         services.AddScoped<INumeroteurDocuments, NumeroteurDocuments>();
         services.AddScoped<IMagasinIdempotence, MagasinIdempotenceSql>();
+        services.AddScoped<ILectureParametres, LectureParametres>();
         return services;
     }
 }

@@ -21,3 +21,5 @@ validé, le code utilise la **valeur proposée** comme paramètre modifiable, ja
 | D10 | Fournisseur d'identité | Keycloak auto-hébergé (gratuit) ou Microsoft Entra ID | coût, MFA par SMS/application |
 | D11 | Monorepo (ADR-0001) | un dépôt au départ, séparation possible plus tard | conforme à l'esprit du §16 sans la complexité au début |
 | D12 | Caisse hors ligne | à définir en phase 3 | continuité des ventes en cas de coupure |
+| D13 | Périmètre du CMP | par article **et par site** (lot 1, phase 3) ; alternative : un CMP unique par article et par société | marge par magasin vs simplicité comptable |
+| D14 | Qui contrepasse un mouvement de stock | permission `stocks.contrepasser` (PDG, chef financier), jamais l'auteur du mouvement (RM-007) | correction des erreurs de saisie sans fraude |

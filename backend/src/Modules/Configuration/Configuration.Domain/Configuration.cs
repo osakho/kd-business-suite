@@ -41,6 +41,7 @@ public static class ParametresParDefaut
     public const string CleCreditEcheanceJours = "credit.echeance.jours";
     public const string CleCreditBlocageRetardJours = "credit.blocage.retard.jours";
     public const string CleValorisationStock = "stock.valorisation";
+    public const string CleStockNegatifAutorise = "stock.negatif.autorise";
 
     public static IReadOnlyDictionary<string, (string Valeur, string Description)> Tous { get; } = new Dictionary<string, (string, string)>
     {
@@ -50,6 +51,7 @@ public static class ParametresParDefaut
         [CleCreditEcheanceJours] = ("30", "D2 : échéance par défaut des ventes à crédit"),
         [CleCreditBlocageRetardJours] = ("15", "D2 : blocage automatique après N jours de retard"),
         [CleValorisationStock] = ("CMP", "D7 : coût moyen pondéré"),
+        [CleStockNegatifAutorise] = ("false", "RM-106 : stock négatif interdit (true = autorisé pour la société, audité)"),
     };
 }
 

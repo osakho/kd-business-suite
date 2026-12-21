@@ -26,10 +26,14 @@ public partial class Program;
 
 namespace KdBusiness.Api
 {
+    using KdBusiness.Catalog.Api;
+    using KdBusiness.Catalog.Persistence;
     using KdBusiness.Configuration.Api;
     using KdBusiness.Contracts.Identity;
     using KdBusiness.Infrastructure.Audit;
+    using KdBusiness.Inventory.Api;
     using KdBusiness.Organization.Api;
+    using KdBusiness.Organization.Domain;
     using KdBusiness.Organization.Persistence;
     using Microsoft.AspNetCore.Authentication.JwtBearer;
     using Microsoft.AspNetCore.Authorization;
@@ -39,9 +43,13 @@ namespace KdBusiness.Api
     /// <summary>Composition de l'application : la liste des modules est le seul endroit à modifier pour en ajouter un.</summary>
     public static class Composition
     {
-        public static IReadOnlyList<IModule> Modules { get; } = [new ModuleConfiguration(), new ModuleOrganisation()];
+        public static IReadOnlyList<IModule> Modules { get; } = [new ModuleConfiguration(), new ModuleOrganisation(), new ModuleCatalogue(), new ModuleStock()];
 
-        public static Task AmorcerAsync(IServiceProvider services) => AmorceurOrganisation.AmorcerAsync(services);
+        public static async Task AmorcerAsync(IServiceProvider services)
+        {
+            await AmorceurOrganisation.AmorcerAsync(services);
+            await AmorceurCatalogue.AmorcerAsync(services, IdentifiantsReference.KdMarket);
+        }
 
         public static IServiceCollection AjouterSocleApi(this IServiceCollection services, IConfiguration configuration, IReadOnlyList<IModule> modules)
         {

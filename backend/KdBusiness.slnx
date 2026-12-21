@@ -13,6 +13,12 @@
   <Folder Name="/src/Modules/Approvals/">
     <Project Path="src/Modules/Approvals/Approvals.Domain/Approvals.Domain.csproj" />
   </Folder>
+  <Folder Name="/src/Modules/Catalog/">
+    <Project Path="src/Modules/Catalog/Catalog.Api/Catalog.Api.csproj" />
+    <Project Path="src/Modules/Catalog/Catalog.Application/Catalog.Application.csproj" />
+    <Project Path="src/Modules/Catalog/Catalog.Domain/Catalog.Domain.csproj" />
+    <Project Path="src/Modules/Catalog/Catalog.Persistence/Catalog.Persistence.csproj" />
+  </Folder>
   <Folder Name="/src/Modules/Configuration/">
     <Project Path="src/Modules/Configuration/Configuration.Api/Configuration.Api.csproj" />
     <Project Path="src/Modules/Configuration/Configuration.Domain/Configuration.Domain.csproj" />
@@ -21,6 +27,12 @@
   <Folder Name="/src/Modules/Identity/">
     <Project Path="src/Modules/Identity/Identity.Application/Identity.Application.csproj" />
     <Project Path="src/Modules/Identity/Identity.Domain/Identity.Domain.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Inventory/">
+    <Project Path="src/Modules/Inventory/Inventory.Api/Inventory.Api.csproj" />
+    <Project Path="src/Modules/Inventory/Inventory.Application/Inventory.Application.csproj" />
+    <Project Path="src/Modules/Inventory/Inventory.Domain/Inventory.Domain.csproj" />
+    <Project Path="src/Modules/Inventory/Inventory.Persistence/Inventory.Persistence.csproj" />
   </Folder>
   <Folder Name="/src/Modules/Organization/">
     <Project Path="src/Modules/Organization/Organization.Api/Organization.Api.csproj" />
@@ -31,9 +43,11 @@
   <Folder Name="/tests/">
     <Project Path="tests/Approvals.Domain.Tests/Approvals.Domain.Tests.csproj" />
     <Project Path="tests/Architecture.Tests/Architecture.Tests.csproj" />
+    <Project Path="tests/Catalog.Domain.Tests/Catalog.Domain.Tests.csproj" />
     <Project Path="tests/Configuration.Domain.Tests/Configuration.Domain.Tests.csproj" />
     <Project Path="tests/Identity.Domain.Tests/Identity.Domain.Tests.csproj" />
     <Project Path="tests/Integration.Tests/Integration.Tests.csproj" />
+    <Project Path="tests/Inventory.Domain.Tests/Inventory.Domain.Tests.csproj" />
     <Project Path="tests/KdBusiness.SharedKernel.Tests/KdBusiness.SharedKernel.Tests.csproj" />
     <Project Path="tests/Organization.Domain.Tests/Organization.Domain.Tests.csproj" />
   </Folder>
