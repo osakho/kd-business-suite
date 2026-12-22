@@ -8,7 +8,13 @@ public interface ILectureArticles
 {
     /// <summary>Article de la société, ou null s'il n'existe pas ou n'est pas visible (filtre société, RM-003).</summary>
     Task<ArticleResume?> TrouverAsync(Guid societeId, Guid articleId, CancellationToken ct);
+
+    /// <summary>Prix de vente en vigueur à <paramref name="instantUtc"/> (« VenteDetail », « VenteGros »…), par unité de base ; null si aucun.</summary>
+    Task<PrixVente?> PrixAsync(Guid societeId, Guid articleId, string typePrix, DateTime instantUtc, CancellationToken ct);
 }
+
+/// <param name="TauxTaxe">Taux de taxe de l'article en % (0 tant que D5, fiscalité, n'est pas tranchée).</param>
+public sealed record PrixVente(decimal Valeur, string Devise, decimal TauxTaxe);
 
 /// <param name="Conversions">Facteur vers l'unité de base, par code d'unité (RM-105). L'unité de base y figure avec 1.</param>
 public sealed record ArticleResume(

@@ -45,6 +45,9 @@ public static class ParametresParDefaut
     public const string CleToleranceRapprochementPrix = "achats.rapprochement.tolerance.prix";
     public const string CleSeuilPdgRemboursementProvision = "provisions.remboursement.seuil.pdg";
     public const string CleValiditeDerogationCreditHeures = "credit.derogation.validite.heures";
+    public const string CleRemisePlafondVendeur = "ventes.remise.plafond.vendeur";
+    public const string CleRemiseSeuilPdgPourcent = "ventes.remise.seuil.pdg.pourcent";
+    public const string CleRemiseSeuilPdgMontant = "ventes.remise.seuil.pdg.montant";
 
     public static IReadOnlyDictionary<string, (string Valeur, string Description)> Tous { get; } = new Dictionary<string, (string, string)>
     {
@@ -58,6 +61,9 @@ public static class ParametresParDefaut
         [CleToleranceRapprochementPrix] = ("0", "RM-202 : écart de prix toléré (%) entre facture fournisseur et bon de commande"),
         [CleSeuilPdgRemboursementProvision] = ("50000", "RM-504 : au-delà de ce montant, seul le PDG valide un remboursement de provision"),
         [CleValiditeDerogationCreditHeures] = ("24", "RM-501 : validité (heures) d'une dérogation de crédit accordée par le PDG (à valider, D15)"),
+        [CleRemisePlafondVendeur] = ("5", "RM-302 / D1 : remise (%) que le vendeur accorde seul"),
+        [CleRemiseSeuilPdgPourcent] = ("10", "RM-302 / D1 : remise (%) au-delà de laquelle seul le PDG valide"),
+        [CleRemiseSeuilPdgMontant] = ("50000", "RM-302 / D1 : remise (montant) au-delà de laquelle seul le PDG valide"),
     };
 }
 

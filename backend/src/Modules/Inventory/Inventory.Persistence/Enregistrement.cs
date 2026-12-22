@@ -1,4 +1,5 @@
 using KdBusiness.Contracts;
+using KdBusiness.Contracts.Inventory;
 using KdBusiness.Contracts.Procurement;
 using KdBusiness.Infrastructure.Persistence;
 using KdBusiness.Inventory.Application;
@@ -14,6 +15,7 @@ public static class Enregistrement
     {
         services.AjouterModuleDbContext<InventoryDbContext>(configuration, InventoryDbContext.NomSchema);
         services.AddScoped<IDepotStock, DepotStock>();
+        services.AddScoped<IStockVentes, StockVentes>();
         services.AddScoped<IGestionnaireEvenement<ReceptionEnregistreeIntegration>, GestionnaireReceptionEnregistree>();
         return services;
     }

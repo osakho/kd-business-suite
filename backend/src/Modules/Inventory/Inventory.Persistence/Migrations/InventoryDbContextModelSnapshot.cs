@@ -213,7 +213,7 @@ namespace KdBusiness.Inventory.Persistence.Migrations
                     b.HasIndex("DocumentType", "DocumentReference", "ArticleId", "SiteId")
                         .IsUnique()
                         .HasDatabaseName("UX_MouvementStock_Source")
-                        .HasFilter("[DocumentType] = 'Reception'");
+                        .HasFilter("[DocumentType] IN ('Reception','Vente')");
 
                     b.HasIndex("SocieteId", "ArticleId", "SiteId", "DateUtc");
 

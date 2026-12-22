@@ -22,6 +22,9 @@ internal sealed class DepotStock(InventoryDbContext db) : IDepotStock
     public Task<bool> EstContrepasseAsync(Guid mouvementId, CancellationToken ct)
         => db.Mouvements.AnyAsync(m => m.Type == TypeMouvement.Contrepassation && m.MouvementLieId == mouvementId, ct);
 
+    public async Task<IReadOnlyList<MouvementStock>> MouvementsDuDocumentAsync(Guid societeId, string documentType, string documentReference, CancellationToken ct)
+        => await db.Mouvements.AsNoTracking().Where(m => m.SocieteId == societeId && m.DocumentType == documentType && m.DocumentReference == documentReference).ToListAsync(ct);
+
     public Task<bool> DocumentDejaMouvementeAsync(Guid societeId, string documentType, string documentReference, CancellationToken ct)
         => db.Mouvements.AnyAsync(m => m.SocieteId == societeId && m.DocumentType == documentType && m.DocumentReference == documentReference, ct);
 
@@ -90,7 +93,8 @@ internal sealed class DepotStock(InventoryDbContext db) : IDepotStock
             // Un autre a modifié le solde entre notre lecture et notre écriture (version de ligne différente).
             throw new ConflitConcurrenceException("Le solde a été modifié par une autre opération.", ex);
         }
-        catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 2627 or 2601 } sql && sql.Message.Contains("SoldeStock", StringComparison.Ordinal))
+        catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 2627 or 2601 } sql
+            && (sql.Message.Contains("SoldeStock", StringComparison.Ordinal) || sql.Message.Contains("UX_MouvementStock_Source", StringComparison.Ordinal)))
         {
             // Deux premières entrées simultanées ont voulu créer le même solde : la seconde réessaie en le relisant.
             throw new ConflitConcurrenceException("Le solde a été créé par une autre opération.", ex);
@@ -112,4 +116,15 @@ internal sealed class GestionnaireReceptionEnregistree(IServiceProvider services
         await using var scope = services.CreerPorteeAvecContexte(contexte);
         await scope.ServiceProvider.GetRequiredService<ServiceStock>().EntrerReceptionAsync(evenement, ct);
     }
+}
+
+/// <summary>Implémentation du contrat publié <see cref="IStockVentes"/> : délègue au cas d'utilisation du stock.</summary>
+internal sealed class StockVentes(ServiceStock stock) : IStockVentes
+{
+    public Task<IReadOnlyList<SortieVente>> SortirAsync(Guid societeId, Guid siteId, string referenceVente, IReadOnlyList<LigneSortieVente> lignes, Guid vendeurId,
+        string motif, CancellationToken ct)
+        => stock.SortirVenteAsync(societeId, siteId, referenceVente, lignes, vendeurId, motif, ct);
+
+    public Task AnnulerSortieAsync(Guid societeId, string referenceVente, string motif, CancellationToken ct)
+        => stock.AnnulerSortieVenteAsync(societeId, referenceVente, motif, ct);
 }

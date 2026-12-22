@@ -123,6 +123,18 @@ public sealed class Client : RacineAgregat, IEntiteSociete
         BloqueLeUtc = null;
     }
 
+    /// <summary>
+    /// Nombre de ventes à crédit. L'incrémenter modifie la version du client : deux ventes à crédit simultanées ne
+    /// peuvent pas toutes deux passer sous le plafond (la seconde relit l'encours et est recontrôlée).
+    /// </summary>
+    public int NombreVentesCredit { get; private set; }
+
+    public void EnregistrerVenteCredit(ControleCredit controle)
+    {
+        Garde.Verifier(controle.Accorde, "RM-501", controle.Message);
+        NombreVentesCredit++;
+    }
+
     internal static void VerifierMontant(decimal montant, string quoi)
     {
         Garde.Verifier(montant >= 0m, "RM-005", $"{quoi} ne peut pas être négatif.");

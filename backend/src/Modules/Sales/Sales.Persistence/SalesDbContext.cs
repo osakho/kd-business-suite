@@ -17,6 +17,8 @@ public sealed class SalesDbContext(DbContextOptions<SalesDbContext> options, ICo
     public DbSet<MouvementProvision> MouvementsProvision => Set<MouvementProvision>();
     public DbSet<SoldeProvision> SoldesProvision => Set<SoldeProvision>();
     public DbSet<DemandeRemboursementProvision> DemandesRemboursement => Set<DemandeRemboursementProvision>();
+    public DbSet<Vente> Ventes => Set<Vente>();
+    public DbSet<EcheanceCredit> EcheancesCredit => Set<EcheanceCredit>();
 
     protected override void ConfigurerModule(ModelBuilder modelBuilder)
     {
@@ -130,6 +132,99 @@ public sealed class SalesDbContext(DbContextOptions<SalesDbContext> options, ICo
             e.Ignore(x => x.Evenements);
             e.HasIndex(x => new { x.SocieteId, x.Statut });
             e.HasOne<Client>().WithMany().HasForeignKey(x => x.ClientId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        ConfigurerVentes(modelBuilder);
+    }
+
+    private static void ConfigurerVentes(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<Vente>(e =>
+        {
+            e.ToTable("Vente", t =>
+            {
+                t.HasCheckConstraint("CK_Vente_Statut", "[Statut] IN ('Brouillon','EnAttenteValidation','Validee','Annulee')");
+                t.HasCheckConstraint("CK_Vente_Type", "[Type] IN ('Detail','Gros')");
+                t.HasCheckConstraint("CK_Vente_Totaux", "[TotalTTC] = [TotalHT] + [TotalTaxe] AND [TotalHT] = [MontantBrutHT] - [RemiseTotale] AND [RemiseTotale] >= 0");
+                t.HasCheckConstraint("CK_Vente_Remise", "[RemiseValideeParId] IS NULL OR [RemiseValideeParId] <> [VendeurId]");
+            });
+            e.Property(x => x.Id).ValueGeneratedNever();
+            e.Property(x => x.Numero).HasMaxLength(40);
+            e.Property(x => x.Type).HasConversion<string>().HasMaxLength(10);
+            e.Property(x => x.Statut).HasConversion<string>().HasMaxLength(30);
+            e.Property(x => x.Devise).HasMaxLength(3).IsFixedLength();
+            e.Property(x => x.RemisePourcent).HasPrecision(5, 2);
+            foreach (var p in new[] { nameof(Vente.MontantBrutHT), nameof(Vente.RemiseTotale), nameof(Vente.TotalHT), nameof(Vente.TotalTaxe), nameof(Vente.TotalTTC) })
+            {
+                e.Property(p).HasPrecision(19, 2);
+            }
+
+            e.Property(x => x.MotifAnnulation).HasMaxLength(500);
+            e.Property(x => x.CreeLeUtc).HasColumnType("datetime2(3)");
+            e.Property(x => x.ValideeLeUtc).HasColumnType("datetime2(3)");
+            // Deux finalisations simultanées de la même vente : une seule passe.
+            e.Property<byte[]>("Version").IsRowVersion();
+            e.Ignore(x => x.Evenements);
+            e.Ignore(x => x.MontantCredit);
+            e.Ignore(x => x.MontantProvision);
+            e.HasIndex(x => new { x.SocieteId, x.Numero }).IsUnique();
+            e.HasIndex(x => new { x.SocieteId, x.CreeLeUtc });
+            e.HasOne<Client>().WithMany().HasForeignKey(x => x.ClientId).OnDelete(DeleteBehavior.Restrict);
+            e.HasMany(x => x.Lignes).WithOne().HasForeignKey(x => x.VenteId).OnDelete(DeleteBehavior.Restrict);
+            e.Navigation(x => x.Lignes).UsePropertyAccessMode(PropertyAccessMode.Field).HasField("_lignes");
+            e.HasMany(x => x.Reglements).WithOne().HasForeignKey(x => x.VenteId).OnDelete(DeleteBehavior.Restrict);
+            e.Navigation(x => x.Reglements).UsePropertyAccessMode(PropertyAccessMode.Field).HasField("_reglements");
+        });
+
+        modelBuilder.Entity<LigneVente>(e =>
+        {
+            e.ToTable("LigneVente", t => t.HasCheckConstraint("CK_LigneVente_Quantite", "[Quantite] > 0 AND [QuantiteBase] > 0"));
+            e.Property(x => x.Id).ValueGeneratedNever();
+            e.Property(x => x.Designation).HasMaxLength(300);
+            e.Property(x => x.Unite).HasMaxLength(10);
+            e.Property(x => x.Quantite).HasPrecision(18, 4);
+            e.Property(x => x.QuantiteBase).HasPrecision(18, 4);
+            e.Property(x => x.PrixUnitaire).HasPrecision(19, 4);
+            e.Property(x => x.TauxTaxe).HasPrecision(5, 2);
+            e.Property(x => x.CoutUnitaire).HasPrecision(19, 4);
+            foreach (var p in new[] { nameof(LigneVente.MontantBrutHT), nameof(LigneVente.Remise), nameof(LigneVente.MontantHT), nameof(LigneVente.Taxe) })
+            {
+                e.Property(p).HasPrecision(19, 2);
+            }
+        });
+
+        modelBuilder.Entity<ReglementVente>(e =>
+        {
+            e.ToTable("ReglementVente", t =>
+            {
+                t.HasCheckConstraint("CK_ReglementVente_Moyen", "[Moyen] IN ('Especes','Bankily','Masrvi','Seddad','BIMBANK','Provision','Credit')");
+                t.HasCheckConstraint("CK_ReglementVente_Montant", "[Montant] > 0");
+                // Argent reçu ⇔ encaissement : provision et crédit n'en ont pas, espèces et mobile en ont toujours un.
+                t.HasCheckConstraint("CK_ReglementVente_Encaissement",
+                    "([Moyen] IN ('Provision','Credit') AND [EncaissementId] IS NULL) OR ([Moyen] NOT IN ('Provision','Credit') AND [EncaissementId] IS NOT NULL)");
+            });
+            e.Property(x => x.Id).ValueGeneratedNever();
+            e.Property(x => x.Moyen).HasConversion<string>().HasMaxLength(20);
+            e.Property(x => x.Montant).HasPrecision(19, 2);
+            // Un encaissement ne règle qu'une seule vente (menace F6), même sous concurrence.
+            e.HasIndex(x => x.EncaissementId).IsUnique().HasFilter("[EncaissementId] IS NOT NULL").HasDatabaseName("UX_ReglementVente_Encaissement");
+        });
+
+        modelBuilder.Entity<EcheanceCredit>(e =>
+        {
+            e.ToTable("EcheanceCredit", t =>
+            {
+                t.HasCheckConstraint("CK_EcheanceCredit_Statut", "[Statut] IN ('Ouverte','Reglee')");
+                t.HasCheckConstraint("CK_EcheanceCredit_Montants", "[Montant] > 0 AND [MontantRegle] >= 0 AND [MontantRegle] <= [Montant]");
+            });
+            e.Property(x => x.Id).ValueGeneratedNever();
+            e.Property(x => x.Montant).HasPrecision(19, 2);
+            e.Property(x => x.MontantRegle).HasPrecision(19, 2);
+            e.Property(x => x.Statut).HasConversion<string>().HasMaxLength(20);
+            e.HasIndex(x => new { x.SocieteId, x.ClientId, x.Statut });
+            e.HasIndex(x => x.VenteId).IsUnique();
+            e.HasOne<Client>().WithMany().HasForeignKey(x => x.ClientId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<Vente>().WithMany().HasForeignKey(x => x.VenteId).OnDelete(DeleteBehavior.Restrict);
         });
     }
 }

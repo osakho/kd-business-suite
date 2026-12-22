@@ -18,6 +18,9 @@ public static class CodesPermission
     public const string VentesCreer = "ventes.creer";
     public const string VentesAnnuler = "ventes.annuler";
     public const string RemisesValider = "remises.valider";
+
+    /// <summary>RM-302 : remise au-delà du seuil PDG (10 % ou 50 000 par défaut). PDG seulement.</summary>
+    public const string RemisesValiderMajeur = "remises.valider-majeur";
     public const string CaisseCloturer = "caisse.cloturer";
     public const string CaisseValiderCloture = "caisse.valider-cloture";
     public const string CatalogueLire = "catalogue.lire";

@@ -23,4 +23,16 @@ public static class ClesParametres
 
     /// <summary>RM-501 : durée de validité (heures) d'une dérogation de crédit accordée par le PDG.</summary>
     public const string ValiditeDerogationCreditHeures = "credit.derogation.validite.heures";
+
+    /// <summary>D2 : échéance (jours) d'une vente à crédit.</summary>
+    public const string CreditEcheanceJours = "credit.echeance.jours";
+
+    /// <summary>RM-302 : remise (%) que le vendeur accorde seul.</summary>
+    public const string RemisePlafondVendeurPourcent = "ventes.remise.plafond.vendeur";
+
+    /// <summary>RM-302 : remise (%) au-delà de laquelle seul le PDG valide.</summary>
+    public const string RemiseSeuilPdgPourcent = "ventes.remise.seuil.pdg.pourcent";
+
+    /// <summary>RM-302 : remise (montant) au-delà de laquelle seul le PDG valide.</summary>
+    public const string RemiseSeuilPdgMontant = "ventes.remise.seuil.pdg.montant";
 }

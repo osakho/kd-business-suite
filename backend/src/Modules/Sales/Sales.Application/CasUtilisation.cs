@@ -26,10 +26,7 @@ public interface IDepotVentes
     Task<DerogationCredit?> TrouverDerogationAsync(Guid societeId, Guid id, CancellationToken ct);
     Task<IReadOnlyList<DerogationCredit>> DerogationsActivesAsync(Guid societeId, Guid clientId, CancellationToken ct);
 
-    /// <summary>
-    /// Crédit consommé et non réglé du client. Les échéances de crédit naissent avec les ventes (POS, V-09) : d'ici
-    /// là l'encours est nul. Le contrôle RM-501 est déjà branché sur ce point unique.
-    /// </summary>
+    /// <summary>Crédit consommé et non réglé du client : somme des restes dus de ses échéances ouvertes.</summary>
     Task<decimal> EncoursCreditAsync(Guid societeId, Guid clientId, CancellationToken ct);
     Task<SoldeProvision?> TrouverSoldeAsync(Guid societeId, Guid clientId, CancellationToken ct);
     Task<IReadOnlyList<MouvementProvision>> ListerMouvementsAsync(Guid societeId, Guid clientId, int max, CancellationToken ct);
@@ -42,6 +39,11 @@ public interface IDepotVentes
     void Ajouter(SoldeProvision solde);
     void Ajouter(MouvementProvision mouvement);
     void Ajouter(DemandeRemboursementProvision demande);
+    Task<Vente?> TrouverVenteAsync(Guid societeId, Guid id, CancellationToken ct);
+    Task<IReadOnlyList<Vente>> ListerVentesAsync(Guid societeId, DateTime depuisUtc, CancellationToken ct);
+    Task<bool> EncaissementDejaUtiliseAsync(Guid encaissementId, CancellationToken ct);
+    void Ajouter(Vente vente);
+    void Ajouter(EcheanceCredit echeance);
 
     /// <summary>Enregistre tout dans une transaction. Lève <see cref="ConflitConcurrenceException"/> en cas de course perdue.</summary>
     Task EnregistrerAsync(CancellationToken ct);

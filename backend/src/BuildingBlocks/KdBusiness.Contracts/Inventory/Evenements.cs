@@ -13,3 +13,23 @@ public sealed record MouvementStockEnregistreIntegration(
     decimal Quantite,
     decimal CoutUnitaire,
     decimal SoldeApres) : EvenementIntegration;
+
+/// <summary>
+/// Sortie de stock d'une vente, appelée par le module Ventes au moment de la finalisation (V-09). Synchrone, et non
+/// par événement : la vente du dernier article doit être REFUSÉE si le stock manque (RM-106), pas découverte plus tard.
+/// Idempotente par référence de vente : rappeler la sortie d'une vente déjà sortie renvoie les mêmes mouvements.
+/// </summary>
+public interface IStockVentes
+{
+    Task<IReadOnlyList<SortieVente>> SortirAsync(Guid societeId, Guid siteId, string referenceVente, IReadOnlyList<LigneSortieVente> lignes, Guid vendeurId,
+        string motif, CancellationToken ct);
+
+    /// <summary>Compensation si la vente n'a pas pu être enregistrée après la sortie : contrepassation tracée, idempotente.</summary>
+    Task AnnulerSortieAsync(Guid societeId, string referenceVente, string motif, CancellationToken ct);
+}
+
+/// <param name="QuantiteBase">En unité de base de l'article.</param>
+public sealed record LigneSortieVente(Guid ArticleId, decimal QuantiteBase);
+
+/// <param name="CoutUnitaire">Coût moyen pondéré au moment de la sortie : figé sur la ligne de vente pour la marge.</param>
+public sealed record SortieVente(Guid ArticleId, Guid MouvementId, decimal QuantiteBase, decimal CoutUnitaire);

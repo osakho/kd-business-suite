@@ -28,6 +28,7 @@ public interface IDepotStock
 
     /// <summary>Vrai si un document source (ex. une réception) a déjà produit ses mouvements : rend les gestionnaires idempotents.</summary>
     Task<bool> DocumentDejaMouvementeAsync(Guid societeId, string documentType, string documentReference, CancellationToken ct);
+    Task<IReadOnlyList<MouvementStock>> MouvementsDuDocumentAsync(Guid societeId, string documentType, string documentReference, CancellationToken ct);
     Task<IReadOnlyList<SoldeDto>> ListerSoldesAsync(Guid societeId, Guid? siteId, Guid? articleId, CancellationToken ct);
     Task<IReadOnlyList<MouvementDto>> ListerMouvementsAsync(Guid societeId, Guid articleId, Guid? siteId, int max, CancellationToken ct);
     Task<IReadOnlyList<EcartProjection>> VerifierProjectionAsync(Guid societeId, CancellationToken ct);
@@ -97,6 +98,8 @@ public sealed class ServiceStock(
     {
         Garde.Verifier(!string.Equals(c.DocumentType?.Trim(), DocumentReception, StringComparison.OrdinalIgnoreCase), "RM-201",
             "Les entrées de réception sont créées par le module Achats, pas par saisie manuelle.");
+        Garde.Verifier(!string.Equals(c.DocumentType?.Trim(), DocumentVente, StringComparison.OrdinalIgnoreCase), "RM-101",
+            "Les sorties de vente sont créées par la caisse, pas par saisie manuelle.");
         Garde.Verifier(TypesMouvement.SaisissableDirectement(c.Type), "RM-102", $"Un mouvement « {c.Type} » passe par son propre cas d'utilisation (transfert, contrepassation).");
         var controle = await ControlerAsync(c.SocieteId, c.ArticleId, c.SiteId, ct);
         if (controle.Erreur is not null)
@@ -193,6 +196,60 @@ public sealed class ServiceStock(
     }
 
     public const string DocumentReception = "Reception";
+
+    public const string DocumentVente = "Vente";
+    public const string DocumentAnnulationVente = "AnnulationVente";
+
+    /// <summary>
+    /// Sortie d'une vente (V-09), appelée par le module Ventes. RM-106 s'applique comme pour toute sortie : la vente du
+    /// dernier article par deux caisses n'en laisse passer qu'une. Idempotente : une vente déjà sortie renvoie ses
+    /// mouvements sans en créer d'autres (reprise après erreur réseau, nouvelle tentative de la vente).
+    /// </summary>
+    public async Task<IReadOnlyList<SortieVente>> SortirVenteAsync(Guid societeId, Guid siteId, string reference, IReadOnlyList<LigneSortieVente> lignes,
+        Guid vendeurId, string motif, CancellationToken ct)
+    {
+        var existants = await depot.MouvementsDuDocumentAsync(societeId, DocumentVente, reference, ct);
+        if (existants.Count > 0)
+        {
+            return existants.Select(m => new SortieVente(m.ArticleId, m.Id, -m.Quantite, m.CoutUnitaire)).ToList();
+        }
+
+        var site = await sites.TrouverAsync(societeId, siteId, ct);
+        Garde.Verifier(site is { Actif: true }, "RM-106", "Site de vente introuvable ou inactif.");
+        var etapes = lignes.GroupBy(l => l.ArticleId)
+            .Select(g => (g.Key, siteId, (Func<IReadOnlyList<MouvementStock>, DemandeMouvement>)(_ => new DemandeMouvement(TypeMouvement.SortieVente,
+                g.Sum(l => l.QuantiteBase), motif, null, DocumentVente, reference))))
+            .ToList();
+        var resultat = await ExecuterAsync(societeId, etapes, ct, vendeurId);
+        if (!resultat.EstSucces)
+        {
+            throw new RegleMetierException("RM-106", resultat.Erreur!.Message);
+        }
+
+        return resultat.Valeur!.Select(m => new SortieVente(m.ArticleId, m.Id, -m.Quantite, m.CoutUnitaire)).ToList();
+    }
+
+    /// <summary>
+    /// Compensation d'une sortie de vente qui n'a pas pu être enregistrée côté Ventes : contrepassation de chaque
+    /// mouvement, par l'acteur système (ce n'est pas une correction humaine, RM-007 ne s'applique pas), une seule fois.
+    /// </summary>
+    public async Task AnnulerSortieVenteAsync(Guid societeId, string reference, string motif, CancellationToken ct)
+    {
+        foreach (var m in await depot.MouvementsDuDocumentAsync(societeId, DocumentVente, reference, ct))
+        {
+            if (await depot.EstContrepasseAsync(m.Id, ct))
+            {
+                continue;
+            }
+
+            var demande = new DemandeMouvement(TypeMouvement.Contrepassation, -m.Quantite, motif, m.CoutUnitaire, DocumentAnnulationVente, reference, m.Id);
+            var resultat = await ExecuterAsync(societeId, [(m.ArticleId, m.SiteId, _ => demande)], ct, ContexteSysteme.IdentifiantSysteme);
+            if (!resultat.EstSucces)
+            {
+                throw new InvalidOperationException($"Compensation de la vente {reference} impossible : {resultat.Erreur!.Message}");
+            }
+        }
+    }
 
     private static decimal CoutPondere(IEnumerable<LigneReceptionIntegration> lignes)
     {
