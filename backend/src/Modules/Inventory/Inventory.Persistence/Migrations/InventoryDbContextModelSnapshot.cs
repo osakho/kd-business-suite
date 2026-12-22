@@ -210,6 +210,11 @@ namespace KdBusiness.Inventory.Persistence.Migrations
                         .HasDatabaseName("UX_MouvementStock_Contrepassation")
                         .HasFilter("[Type] = 'Contrepassation'");
 
+                    b.HasIndex("DocumentType", "DocumentReference", "ArticleId", "SiteId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_MouvementStock_Source")
+                        .HasFilter("[DocumentType] = 'Reception'");
+
                     b.HasIndex("SocieteId", "ArticleId", "SiteId", "DateUtc");
 
                     b.ToTable("MouvementStock", "inventory", t =>

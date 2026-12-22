@@ -10,7 +10,7 @@ namespace Architecture.Tests;
 public class ReglesArchitectureTests
 {
     private static readonly string[] FrameworksInterditsDansDomain = ["Microsoft.EntityFrameworkCore", "Microsoft.AspNetCore", "Microsoft.Data.SqlClient", "System.Data"];
-    private static readonly string[] Modules = ["Organization", "Configuration", "Identity", "Approvals", "Catalog", "Inventory"];
+    private static readonly string[] Modules = ["Organization", "Configuration", "Identity", "Approvals", "Catalog", "Inventory", "Procurement"];
 
     private static IEnumerable<Assembly> AssembliesSolution()
     {
@@ -44,6 +44,7 @@ public class ReglesArchitectureTests
         Assert.Contains("Catalog.Domain", noms);
         Assert.Contains("Inventory.Domain", noms);
         Assert.Contains("Inventory.Persistence", noms);
+        Assert.Contains("Procurement.Domain", noms);
         Assert.Contains("KdBusiness.SharedKernel", noms);
     }
 

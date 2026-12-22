@@ -2,6 +2,7 @@ using KdBusiness.Contracts.Catalog;
 using KdBusiness.Contracts.Configuration;
 using KdBusiness.Contracts.Inventory;
 using KdBusiness.Contracts.Organization;
+using KdBusiness.Contracts.Procurement;
 using KdBusiness.Inventory.Domain;
 using KdBusiness.SharedKernel;
 
@@ -24,6 +25,9 @@ public interface IDepotStock
     Task<SoldeStock?> TrouverSoldeAsync(Guid societeId, Guid articleId, Guid siteId, CancellationToken ct);
     Task<MouvementStock?> TrouverMouvementAsync(Guid societeId, Guid mouvementId, CancellationToken ct);
     Task<bool> EstContrepasseAsync(Guid mouvementId, CancellationToken ct);
+
+    /// <summary>Vrai si un document source (ex. une réception) a déjà produit ses mouvements : rend les gestionnaires idempotents.</summary>
+    Task<bool> DocumentDejaMouvementeAsync(Guid societeId, string documentType, string documentReference, CancellationToken ct);
     Task<IReadOnlyList<SoldeDto>> ListerSoldesAsync(Guid societeId, Guid? siteId, Guid? articleId, CancellationToken ct);
     Task<IReadOnlyList<MouvementDto>> ListerMouvementsAsync(Guid societeId, Guid articleId, Guid? siteId, int max, CancellationToken ct);
     Task<IReadOnlyList<EcartProjection>> VerifierProjectionAsync(Guid societeId, CancellationToken ct);
@@ -91,6 +95,8 @@ public sealed class ServiceStock(
 
     public async Task<Resultat<MouvementDto>> EnregistrerAsync(EnregistrerMouvementCommande c, CancellationToken ct)
     {
+        Garde.Verifier(!string.Equals(c.DocumentType?.Trim(), DocumentReception, StringComparison.OrdinalIgnoreCase), "RM-201",
+            "Les entrées de réception sont créées par le module Achats, pas par saisie manuelle.");
         Garde.Verifier(TypesMouvement.SaisissableDirectement(c.Type), "RM-102", $"Un mouvement « {c.Type} » passe par son propre cas d'utilisation (transfert, contrepassation).");
         var controle = await ControlerAsync(c.SocieteId, c.ArticleId, c.SiteId, ct);
         if (controle.Erreur is not null)
@@ -161,6 +167,40 @@ public sealed class ServiceStock(
         return resultat.EstSucces ? MouvementDto.De(resultat.Valeur![0]) : resultat.Erreur!;
     }
 
+    /// <summary>
+    /// Entrées d'achat d'une réception (V-06), appelées par le gestionnaire d'événement de l'outbox. Idempotent : une
+    /// réception déjà traitée est ignorée (l'outbox garantit « au moins une fois », pas « exactement une fois »).
+    /// L'acteur du mouvement est le réceptionnaire (RM-103), pas le compte système qui exécute le traitement.
+    /// </summary>
+    public async Task EntrerReceptionAsync(ReceptionEnregistreeIntegration e, CancellationToken ct)
+    {
+        var reference = e.ReceptionId.ToString();
+        if (await depot.DocumentDejaMouvementeAsync(e.SocieteId, DocumentReception, reference, ct))
+        {
+            return;
+        }
+
+        var motif = Motif();
+        var etapes = e.Lignes.GroupBy(l => l.ArticleId)
+            .Select(g => (g.Key, e.SiteId, (Func<IReadOnlyList<MouvementStock>, DemandeMouvement>)(_ => new DemandeMouvement(TypeMouvement.EntreeAchat,
+                g.Sum(l => l.Quantite), motif, CoutPondere(g), DocumentReception, reference))))
+            .ToList();
+        var resultat = await ExecuterAsync(e.SocieteId, etapes, ct, e.RecuParId);
+        if (!resultat.EstSucces)
+        {
+            throw new InvalidOperationException($"Réception {e.Numero} non entrée en stock : {resultat.Erreur!.Message}");
+        }
+    }
+
+    public const string DocumentReception = "Reception";
+
+    private static decimal CoutPondere(IEnumerable<LigneReceptionIntegration> lignes)
+    {
+        var liste = lignes.ToList();
+        var quantite = liste.Sum(l => l.Quantite);
+        return decimal.Round(liste.Sum(l => l.Quantite * l.CoutUnitaire) / quantite, 4, MidpointRounding.AwayFromZero);
+    }
+
     public async Task<Resultat<IReadOnlyList<SoldeDto>>> ListerSoldesAsync(Guid societeId, Guid? siteId, Guid? articleId, CancellationToken ct)
         => SocieteVisible(societeId) ? Resultat<IReadOnlyList<SoldeDto>>.Succes(await depot.ListerSoldesAsync(societeId, siteId, articleId, ct)) : Erreur.Introuvable("Société");
 
@@ -177,9 +217,10 @@ public sealed class ServiceStock(
     /// alors un stock nul et est refusée par RM-106, au lieu de rendre le stock négatif.
     /// </summary>
     private async Task<Resultat<IReadOnlyList<MouvementStock>>> ExecuterAsync(
-        Guid societeId, IReadOnlyList<(Guid ArticleId, Guid SiteId, Func<IReadOnlyList<MouvementStock>, DemandeMouvement> Demande)> etapes, CancellationToken ct)
+        Guid societeId, IReadOnlyList<(Guid ArticleId, Guid SiteId, Func<IReadOnlyList<MouvementStock>, DemandeMouvement> Demande)> etapes, CancellationToken ct,
+        Guid? acteurDocument = null)
     {
-        var acteur = contexte.UtilisateurId ?? throw new RegleMetierException("RM-103", "Un mouvement de stock exige un acteur identifié.");
+        var acteur = acteurDocument ?? contexte.UtilisateurId ?? throw new RegleMetierException("RM-103", "Un mouvement de stock exige un acteur identifié.");
         var negatifAutorise = string.Equals(await parametres.ValeurAsync(societeId, ClesParametres.StockNegatifAutorise, ct), "true", StringComparison.OrdinalIgnoreCase);
         for (var tentative = 1; ; tentative++)
         {

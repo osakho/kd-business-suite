@@ -39,6 +39,7 @@ namespace KdBusiness.Api
     using KdBusiness.Contracts.Identity;
     using KdBusiness.Infrastructure.Audit;
     using KdBusiness.Inventory.Api;
+    using KdBusiness.Procurement.Api;
     using KdBusiness.Organization.Api;
     using KdBusiness.Organization.Domain;
     using KdBusiness.Organization.Persistence;
@@ -50,7 +51,7 @@ namespace KdBusiness.Api
     /// <summary>Composition de l'application : la liste des modules est le seul endroit à modifier pour en ajouter un.</summary>
     public static class Composition
     {
-        public static IReadOnlyList<IModule> Modules { get; } = [new ModuleConfiguration(), new ModuleOrganisation(), new ModuleCatalogue(), new ModuleStock()];
+        public static IReadOnlyList<IModule> Modules { get; } = [new ModuleConfiguration(), new ModuleOrganisation(), new ModuleCatalogue(), new ModuleStock(), new ModuleAchats()];
 
         public static async Task AmorcerAsync(IServiceProvider services)
         {

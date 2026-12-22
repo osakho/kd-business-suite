@@ -1,8 +1,13 @@
+using KdBusiness.Contracts;
 using KdBusiness.Contracts.Inventory;
+using KdBusiness.Contracts.Procurement;
+using KdBusiness.Infrastructure.Web;
+using KdBusiness.SharedKernel;
 using KdBusiness.Inventory.Application;
 using KdBusiness.Inventory.Domain;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace KdBusiness.Inventory.Persistence;
 
@@ -16,6 +21,9 @@ internal sealed class DepotStock(InventoryDbContext db) : IDepotStock
 
     public Task<bool> EstContrepasseAsync(Guid mouvementId, CancellationToken ct)
         => db.Mouvements.AnyAsync(m => m.Type == TypeMouvement.Contrepassation && m.MouvementLieId == mouvementId, ct);
+
+    public Task<bool> DocumentDejaMouvementeAsync(Guid societeId, string documentType, string documentReference, CancellationToken ct)
+        => db.Mouvements.AnyAsync(m => m.SocieteId == societeId && m.DocumentType == documentType && m.DocumentReference == documentReference, ct);
 
     public async Task<IReadOnlyList<SoldeDto>> ListerSoldesAsync(Guid societeId, Guid? siteId, Guid? articleId, CancellationToken ct)
     {
@@ -90,4 +98,18 @@ internal sealed class DepotStock(InventoryDbContext db) : IDepotStock
     }
 
     public void Reinitialiser() => db.ChangeTracker.Clear();
+}
+
+/// <summary>
+/// Réception (module Achats) → entrées de stock. Exécuté par l'outbox sous un contexte système limité à la société
+/// de la réception : jamais de contournement du filtre société ni de la RLS.
+/// </summary>
+internal sealed class GestionnaireReceptionEnregistree(IServiceProvider services) : IGestionnaireEvenement<ReceptionEnregistreeIntegration>
+{
+    public async Task TraiterAsync(ReceptionEnregistreeIntegration evenement, CancellationToken ct)
+    {
+        var contexte = new ContexteSysteme([evenement.SocieteId], "reception") { Motif = $"Réception {evenement.Numero}", CorrelationId = evenement.CorrelationId };
+        await using var scope = services.CreerPorteeAvecContexte(contexte);
+        await scope.ServiceProvider.GetRequiredService<ServiceStock>().EntrerReceptionAsync(evenement, ct);
+    }
 }
