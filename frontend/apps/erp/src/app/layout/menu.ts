@@ -19,8 +19,8 @@ export const MENU: EntreeMenu[] = [
   { libelle: 'menu.organisation', chemin: '/organisation', permission: Permissions.organisationLire },
   { libelle: 'menu.ventes', chemin: '/ventes', permission: Permissions.ventesCreer, aVenir: true },
   { libelle: 'menu.caisse', chemin: '/caisse', permission: Permissions.caisseCloturer, aVenir: true },
-  { libelle: 'menu.validations', chemin: '/validations', permission: Permissions.validationsDecider, aVenir: true },
-  { libelle: 'menu.audit', chemin: '/audit', permission: Permissions.auditLire, aVenir: true },
+  { libelle: 'menu.validations', chemin: '/validations', permission: Permissions.validationsDecider },
+  { libelle: 'menu.audit', chemin: '/audit', permission: Permissions.auditLire },
 ];
 
 export function menuPour(aLaPermission: (code: string) => boolean): EntreeMenu[] {

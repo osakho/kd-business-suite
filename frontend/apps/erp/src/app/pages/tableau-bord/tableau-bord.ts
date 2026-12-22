@@ -1,18 +1,20 @@
 import { httpResource } from '@angular/common/http';
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Article, BonCommande, COULEUR_ETAT, Client, DemandeRemboursement, Fournisseur, Solde, regrouperStock } from '../../core/api/modeles';
+import { Article, COULEUR_ETAT, Solde, regrouperStock } from '../../core/api/modeles';
 import { Permissions } from '../../core/auth/permissions';
 import { SessionService } from '../../core/auth/session.service';
 import { CleTraduction } from '../../core/i18n/dictionnaires';
 import { FormatsService } from '../../core/i18n/formats.service';
 import { TraductionService } from '../../core/i18n/traduction.service';
 import { SocieteService } from '../../core/societe/societe.service';
+import { DemandesService } from '../../core/validations/demandes.service';
 
 /** Indicateurs calculés depuis les données réelles de l'API ; chaque bloc n'apparaît qu'avec la permission correspondante. */
 @Component({
   selector: 'app-tableau-bord',
   imports: [RouterLink],
+  providers: [DemandesService],
   template: `
     <div class="page">
       <h1>{{ i18n.t('tableauBord.bienvenue') }}, {{ session.utilisateur()?.nom }}</h1>
@@ -59,11 +61,14 @@ import { SocieteService } from '../../core/societe/societe.service';
         }
         @if (bons.hasValue() || clients.hasValue()) {
           <section class="carte">
-            <h2>{{ i18n.t('tableauBord.attente') }}</h2>
-            @for (b of attente(); track b.id) {
+            <div class="entete-carte">
+              <h2>{{ i18n.t('tableauBord.attente') }}</h2>
+              @if (peutDecider) { <a routerLink="/validations">{{ i18n.t('commun.toutVoir') }}</a> }
+            </div>
+            @for (d of demandes.liste(); track d.id) {
               <div class="ligne">
-                <div class="large"><a [routerLink]="b.lien">{{ b.titre }}</a><br /><span class="secondaire">{{ b.detail }}</span></div>
-                <strong class="montant">{{ b.montant }}</strong>
+                <div class="large"><a [routerLink]="d.lien">{{ d.titre }}</a><br /><span class="secondaire">{{ i18n.t(type(d.type)) }}@if (d.detail) { · {{ d.detail }} }</span></div>
+                @if (d.montant !== null) { <strong class="montant">{{ f.montant(d.montant, d.devise) }}</strong> }
               </div>
             } @empty { <p class="secondaire">{{ i18n.t('tableauBord.rienAttente') }}</p> }
           </section>
@@ -90,14 +95,13 @@ export class TableauBord {
   protected readonly f = inject(FormatsService);
   private readonly societe = inject(SocieteService);
   protected readonly couleur = COULEUR_ETAT;
+  protected readonly peutDecider = this.session.aLaPermission(Permissions.validationsDecider);
 
   protected readonly articles = httpResource<Article[]>(() => this.societe.url('catalogue', 'articles', Permissions.catalogueLire));
   protected readonly soldes = httpResource<Solde[]>(() => this.societe.url('stocks', 'soldes', Permissions.stocksLire));
-  protected readonly bons = httpResource<BonCommande[]>(() => this.societe.url('achats', 'bons-commande', Permissions.achatsLire));
-  protected readonly fournisseurs = httpResource<Fournisseur[]>(() => this.societe.url('achats', 'fournisseurs', Permissions.achatsLire));
-
-  protected readonly clients = httpResource<Client[]>(() => this.societe.url('ventes', 'clients', Permissions.clientsLire));
-  private readonly remboursements = httpResource<DemandeRemboursement[]>(() => this.societe.url('ventes', 'remboursements-provision?statut=EnAttente', Permissions.provisionsLire));
+  protected readonly demandes = inject(DemandesService);
+  protected readonly bons = this.demandes.bons;
+  protected readonly clients = this.demandes.clients;
 
   protected readonly devise = computed(() => this.societe.active()?.deviseParDefaut ?? '');
   private readonly stock = computed(() => (this.articles.hasValue() && this.soldes.hasValue() ? regrouperStock(this.articles.value(), this.soldes.value()) : []));
@@ -106,24 +110,9 @@ export class TableauBord {
   protected readonly engage = computed(() =>
     (this.bons.hasValue() ? this.bons.value() : []).filter((b) => b.statut === 'Valide' || b.statut === 'PartiellementRecu').reduce((t, b) => t + b.total, 0),
   );
-  protected readonly attente = computed(() => {
-    const bons = this.bons.hasValue() ? this.bons.value() : [];
-    const fournisseurs = this.fournisseurs.hasValue() ? this.fournisseurs.value() : [];
-    const clients = this.clients.hasValue() ? this.clients.value() : [];
-    const remboursements = this.remboursements.hasValue() ? this.remboursements.value() : [];
-    return [
-      ...remboursements.map((r) => ({
-        id: r.id, lien: '/clients', titre: clients.find((c) => c.id === r.clientId)?.nom ?? '', detail: `${this.i18n.t('prov.Remboursement')} · ${r.motif}`, montant: this.f.montant(r.montant, r.devise),
-      })),
-      ...clients.filter((c) => c.plafondPropose !== null).map((c) => ({
-        id: c.id, lien: '/clients', titre: c.nom, detail: this.i18n.t('clients.plafond'), montant: this.f.montant(c.plafondPropose!, c.devise),
-      })),
-      ...bons.filter((b) => b.statut === 'EnAttenteValidation').map((b) => ({
-        id: b.id, lien: '/achats', titre: b.numero, detail: fournisseurs.find((x) => x.id === b.fournisseurId)?.raisonSociale ?? '', montant: this.f.montant(b.total, b.devise),
-      })),
-      ...fournisseurs.filter((x) => x.statut === 'EnAttenteValidation').map((x) => ({ id: x.id, lien: '/achats', titre: x.raisonSociale, detail: this.i18n.t('achats.fournisseur'), montant: '' })),
-    ];
-  });
+  protected type(type: string): CleTraduction {
+    return `valid.type.${type}` as CleTraduction;
+  }
 
   protected cle(etat: string): CleTraduction {
     return `etat.${etat}` as CleTraduction;

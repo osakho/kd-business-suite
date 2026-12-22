@@ -13,7 +13,7 @@ export interface Mouvement {
 }
 export interface LigneBonCommande { id: string; designation: string; quantite: number; quantiteRecue: number; }
 export interface BonCommande { id: string; numero: string; fournisseurId: string; devise: string; total: number; statut: string; creeParId: string; lignes: LigneBonCommande[]; }
-export interface Fournisseur { id: string; code: string; raisonSociale: string; statut: string; }
+export interface Fournisseur { id: string; code: string; raisonSociale: string; statut: string; creeParId: string; }
 
 export interface Client {
   id: string; code: string; nom: string; telephone: string | null; type: string; devise: string;
@@ -28,6 +28,13 @@ export interface DemandeRemboursement {
   id: string; clientId: string; montant: number; devise: string; motif: string; exigePdg: boolean; statut: string; demandeParId: string; motifRefus: string | null;
 }
 export interface ControleCredit { accorde: boolean; encours: number; message: string; }
+
+export interface LigneJournal {
+  numero: number; dateUtc: string; utilisateurId: string | null; correlationId: string; action: string; entite: string; entiteId: string; motif: string | null;
+  anciennesValeurs: Record<string, unknown> | null; nouvellesValeurs: Record<string, unknown> | null;
+}
+export interface PageJournal { lignes: LigneJournal[]; valeursVisibles: boolean; suivant: number | null; }
+export interface VerificationAudit { estIntegre: boolean; lignesVerifiees: number; detail: string | null; }
 
 export type EtatStock = 'normal' | 'alerte' | 'critique';
 

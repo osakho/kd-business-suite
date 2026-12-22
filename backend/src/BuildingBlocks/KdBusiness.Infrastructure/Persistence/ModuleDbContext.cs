@@ -1,5 +1,6 @@
 using System.Linq.Expressions;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using KdBusiness.Infrastructure.Audit;
 using KdBusiness.Infrastructure.Outbox;
 using KdBusiness.SharedKernel;
@@ -22,6 +23,9 @@ namespace KdBusiness.Infrastructure.Persistence;
 public abstract class ModuleDbContext : DbContext
 {
     private static readonly JsonSerializerOptions OptionsJson = new() { WriteIndented = false };
+
+    /// <summary>Audit : statuts et types écrits en toutes lettres, lisibles sans le code (« Valide », pas « 1 »).</summary>
+    private static readonly JsonSerializerOptions OptionsJsonAudit = new() { WriteIndented = false, Converters = { new JsonStringEnumConverter() } };
     private readonly List<IEvenement> _evenementsAPublier = [];
 
     protected ModuleDbContext(DbContextOptions options, IContexteExecution contexte, IHorloge horloge) : base(options)
@@ -164,8 +168,8 @@ public abstract class ModuleDbContext : DbContext
             Action = e.State switch { EntityState.Added => "Creation", EntityState.Deleted => "Suppression", _ => "Modification" },
             Entite = $"{Schema}.{e.Metadata.ClrType.Name}",
             EntiteId = string.Join('|', cle),
-            AnciennesValeurs = anciennes is null ? null : JsonSerializer.Serialize(anciennes, OptionsJson),
-            NouvellesValeurs = nouvelles is null ? null : JsonSerializer.Serialize(nouvelles, OptionsJson),
+            AnciennesValeurs = anciennes is null ? null : JsonSerializer.Serialize(anciennes, OptionsJsonAudit),
+            NouvellesValeurs = nouvelles is null ? null : JsonSerializer.Serialize(nouvelles, OptionsJsonAudit),
             Motif = Contexte.Motif,
             AdresseIp = Contexte.AdresseIp,
         };

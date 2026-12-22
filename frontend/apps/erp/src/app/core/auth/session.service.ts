@@ -22,7 +22,7 @@ export const PROFILS_DEMO: Utilisateur[] = [
     role: 'PDG',
     societes: [KDM, KDB],
     permissions: [
-      'organisation.lire', 'parametres.lire', 'audit.lire', 'ventes.lire', 'catalogue.lire', 'stocks.lire', 'achats.lire',
+      'organisation.lire', 'parametres.lire', 'audit.lire', 'audit.verifier', 'ventes.lire', 'catalogue.lire', 'stocks.lire', 'achats.lire',
       'commandes.valider', 'fournisseurs.valider', 'validations.decider', 'tableau-bord-pdg.lire',
       'clients.lire', 'clients.valider-plafond', 'credit.debloquer', 'provisions.lire', 'provisions.valider-remboursement',
       'provisions.valider-remboursement-majeur',

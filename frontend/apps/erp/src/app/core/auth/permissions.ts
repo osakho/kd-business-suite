@@ -7,6 +7,7 @@ export const Permissions = {
   organisationModifier: 'organisation.modifier',
   parametresLire: 'parametres.lire',
   auditLire: 'audit.lire',
+  auditVerifier: 'audit.verifier',
   ventesLire: 'ventes.lire',
   ventesCreer: 'ventes.creer',
   catalogueLire: 'catalogue.lire',
