@@ -250,6 +250,11 @@ public class VentesTests(FixtureSqlServer fixture)
         Assert.Equal("AccordeParDerogation", controle.GetProperty("decision").GetString());
         Assert.Equal(id, controle.GetProperty("derogationId").GetGuid());
         Assert.Equal("RefusePlafondDepasse", (await ControleCreditAsync(client, 150_000.01m)).GetProperty("decision").GetString());
+
+        // Liste pour l'écran du PDG, filtrable par statut et par client.
+        var liste = await Pdg().GetFromJsonAsync<JsonElement[]>(Url($"derogations?statut=Accordee&clientId={client}"), Ct);
+        Assert.Equal(id, Assert.Single(liste!).GetProperty("id").GetGuid());
+        Assert.Empty((await Pdg().GetFromJsonAsync<JsonElement[]>(Url($"derogations?statut=EnAttente&clientId={client}"), Ct))!);
     }
 
     [Fact]

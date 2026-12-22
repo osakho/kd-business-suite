@@ -87,6 +87,22 @@ internal sealed class DepotVentes(SalesDbContext db) : IDepotVentes
 
     public void Ajouter(Client client) => db.Clients.Add(client);
 
+    public async Task<IReadOnlyList<DerogationCredit>> ListerDerogationsAsync(Guid societeId, StatutDerogation? statut, Guid? clientId, CancellationToken ct)
+    {
+        var requete = db.Derogations.AsNoTracking().Where(d => d.SocieteId == societeId);
+        if (statut is { } s)
+        {
+            requete = requete.Where(d => d.Statut == s);
+        }
+
+        if (clientId is { } c)
+        {
+            requete = requete.Where(d => d.ClientId == c);
+        }
+
+        return await requete.OrderByDescending(d => d.DemandeLeUtc).Take(500).ToListAsync(ct);
+    }
+
     public void Ajouter(DerogationCredit derogation) => db.Derogations.Add(derogation);
 
     public void Ajouter(SoldeProvision solde) => db.SoldesProvision.Add(solde);

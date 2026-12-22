@@ -73,6 +73,10 @@ public sealed class ModuleVentes : IModule
             .ExigerPermission(CodesPermission.ClientsGerer)
             .ExigerIdempotence();
 
+        societe.MapGet("/derogations", async (Guid societeId, StatutDerogation? statut, Guid? clientId, ServiceClients s, CancellationToken ct)
+                => (await s.ListerDerogationsAsync(societeId, statut, clientId, ct)).VersHttp(Results.Ok))
+            .ExigerPermission(CodesPermission.ClientsLire);
+
         societe.MapPost("/derogations/{id:guid}/decision", async (Guid societeId, Guid id, DecisionRequete r, ServiceClients s, CancellationToken ct)
                 => (await s.DeciderDerogationAsync(societeId, id, r.Accorder, ct)).VersHttp(Results.Ok))
             .ExigerPermission(CodesPermission.CreditDebloquer)
