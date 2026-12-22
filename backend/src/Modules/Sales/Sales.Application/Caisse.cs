@@ -94,6 +94,14 @@ public sealed class ServiceCaisse(
                 prix.Valeur, prix.TauxTaxe));
         }
 
+        // Contrôle préalable : ne pas laisser encaisser une vente que le stock refusera à la finalisation.
+        var manquants = await stock.ArticlesInsuffisantsAsync(c.SocieteId, c.SiteId, lignes.Select(l => new LigneSortieVente(l.ArticleId, l.QuantiteBase)).ToList(), ct);
+        if (manquants.Count > 0)
+        {
+            var noms = string.Join(", ", lignes.Where(l => manquants.Contains(l.ArticleId)).Select(l => l.Designation).Distinct());
+            throw new RegleMetierException("RM-106", $"Stock insuffisant sur ce site pour : {noms}.");
+        }
+
         var seuils = new SeuilsRemise(await DecimalAsync(c.SocieteId, ClesParametres.RemisePlafondVendeurPourcent, ct),
             await DecimalAsync(c.SocieteId, ClesParametres.RemiseSeuilPdgPourcent, ct), await DecimalAsync(c.SocieteId, ClesParametres.RemiseSeuilPdgMontant, ct));
         var numero = await numeroteur.ProchainNumeroAsync(c.SocieteId, societe.Code, "VTE", maintenant.Year, ct);
@@ -106,10 +114,33 @@ public sealed class ServiceCaisse(
     public async Task<Resultat<VenteDto>> TrouverAsync(Guid societeId, Guid id, CancellationToken ct)
         => await depot.TrouverVenteAsync(societeId, id, ct) is { } v ? VenteDto.De(v) : Erreur.Introuvable("Vente");
 
-    public async Task<Resultat<IReadOnlyList<VenteDto>>> ListerDuJourAsync(Guid societeId, CancellationToken ct)
+    /// <summary>Sans filtre : les ventes des dernières 24 h. Avec un statut : toutes les ventes de ce statut (file des remises en attente).</summary>
+    public async Task<Resultat<IReadOnlyList<VenteDto>>> ListerAsync(Guid societeId, StatutVente? statut, CancellationToken ct)
         => Visible(societeId)
-            ? Resultat<IReadOnlyList<VenteDto>>.Succes((await depot.ListerVentesAsync(societeId, Maintenant().AddDays(-1), ct)).Select(VenteDto.De).ToList())
+            ? Resultat<IReadOnlyList<VenteDto>>.Succes((await depot.ListerVentesAsync(societeId, statut is null ? Maintenant().AddDays(-1) : DateTime.MinValue, statut, ct))
+                .Select(VenteDto.De).ToList())
             : Erreur.Introuvable("Société");
+
+    public async Task<Resultat<VenteDto>> AnnulerAsync(Guid societeId, Guid id, CancellationToken ct)
+    {
+        var vente = Visible(societeId) ? await depot.TrouverVenteAsync(societeId, id, ct) : null;
+        if (vente is null)
+        {
+            return Erreur.Introuvable("Vente");
+        }
+
+        vente.AnnulerBrouillon(contexte.Motif ?? string.Empty);
+        try
+        {
+            await depot.EnregistrerAsync(ct);
+        }
+        catch (ConflitConcurrenceException)
+        {
+            return Erreur.Conflit("Vente modifiée entre-temps (finalisée ?) : relire.");
+        }
+
+        return VenteDto.De(vente);
+    }
 
     public async Task<Resultat<VenteDto>> ValiderRemiseAsync(Guid societeId, Guid id, CancellationToken ct)
     {

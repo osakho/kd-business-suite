@@ -127,4 +127,7 @@ internal sealed class StockVentes(ServiceStock stock) : IStockVentes
 
     public Task AnnulerSortieAsync(Guid societeId, string referenceVente, string motif, CancellationToken ct)
         => stock.AnnulerSortieVenteAsync(societeId, referenceVente, motif, ct);
+
+    public Task<IReadOnlyList<Guid>> ArticlesInsuffisantsAsync(Guid societeId, Guid siteId, IReadOnlyList<LigneSortieVente> lignes, CancellationToken ct)
+        => stock.ArticlesInsuffisantsAsync(societeId, siteId, lignes, ct);
 }

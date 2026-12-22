@@ -263,6 +263,35 @@ public class CaisseTests(FixtureSqlServer fixture)
     }
 
     [Fact]
+    public async Task StockInsuffisant_RefuseDesLaCreation_AvantToutEncaissement_RM106()
+    {
+        var (article, site) = await ArticleEnStockAsync(2m);
+        Assert.Equal("RM-106", await RegleAsync(await PosterAsync(Vendeur(), Ventes("ventes"),
+            new { siteId = site, type = "Detail", remisePourcent = 0m, lignes = new[] { new { articleId = article, quantite = 3m } } })));
+        await CreerVenteAsync(Vendeur(), article, site, 2m);
+    }
+
+    [Fact]
+    public async Task FileDesRemisesEnAttente_SansLimiteDeDate_EtAnnulationDUnBrouillonMotivee()
+    {
+        var (article, site) = await ArticleEnStockAsync(10m);
+        var enAttente = (await CreerVenteAsync(Vendeur(), article, site, 1m, remise: 7m)).GetProperty("id").GetGuid();
+        var file = await Directeur().GetFromJsonAsync<JsonElement[]>(Ventes("ventes?statut=EnAttenteValidation"), Ct);
+        Assert.Contains(file!, v => v.GetProperty("id").GetGuid() == enAttente);
+        Assert.All(file!, v => Assert.Equal("EnAttenteValidation", v.GetProperty("statut").GetString()));
+
+        Assert.Equal("RM-302", await RegleAsync(await PosterAsync(Vendeur(), Ventes($"ventes/{enAttente}/annulation"), new { }, " ")));
+        var annulee = await LireAsync(await PosterAsync(Vendeur(), Ventes($"ventes/{enAttente}/annulation"), new { }, "Client parti"), HttpStatusCode.OK);
+        Assert.Equal("Annulee", annulee.GetProperty("statut").GetString());
+        Assert.Equal("Client parti", annulee.GetProperty("motifAnnulation").GetString());
+
+        var validee = (await CreerVenteAsync(Vendeur(), article, site, 1m)).GetProperty("id").GetGuid();
+        var especes = await EspecesAsync(Vendeur(), 450m, (await Vendeur().GetFromJsonAsync<JsonElement>(Ventes($"ventes/{validee}"), Ct)).GetProperty("numero").GetString()!);
+        await LireAsync(await FinaliserAsync(Caissier(), validee, new { moyen = "Especes", montant = 450m, encaissementId = especes }), HttpStatusCode.OK);
+        Assert.Equal("RM-302", await RegleAsync(await PosterAsync(Vendeur(), Ventes($"ventes/{validee}/annulation"), new { }, "Erreur")));
+    }
+
+    [Fact]
     public async Task VenteEnGros_PrixGrosDuCatalogue()
     {
         var (article, site) = await ArticleEnStockAsync(100m);

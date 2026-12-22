@@ -41,7 +41,7 @@ public interface IDepotVentes
     void Ajouter(MouvementProvision mouvement);
     void Ajouter(DemandeRemboursementProvision demande);
     Task<Vente?> TrouverVenteAsync(Guid societeId, Guid id, CancellationToken ct);
-    Task<IReadOnlyList<Vente>> ListerVentesAsync(Guid societeId, DateTime depuisUtc, CancellationToken ct);
+    Task<IReadOnlyList<Vente>> ListerVentesAsync(Guid societeId, DateTime depuisUtc, StatutVente? statut, CancellationToken ct);
     Task<bool> EncaissementDejaUtiliseAsync(Guid encaissementId, CancellationToken ct);
     void Ajouter(Vente vente);
     void Ajouter(EcheanceCredit echeance);

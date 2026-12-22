@@ -251,6 +251,26 @@ public sealed class ServiceStock(
         }
     }
 
+    public async Task<IReadOnlyList<Guid>> ArticlesInsuffisantsAsync(Guid societeId, Guid siteId, IReadOnlyList<LigneSortieVente> lignes, CancellationToken ct)
+    {
+        if (string.Equals(await parametres.ValeurAsync(societeId, ClesParametres.StockNegatifAutorise, ct), "true", StringComparison.OrdinalIgnoreCase))
+        {
+            return [];
+        }
+
+        var manquants = new List<Guid>();
+        foreach (var g in lignes.GroupBy(l => l.ArticleId))
+        {
+            var solde = await depot.TrouverSoldeAsync(societeId, g.Key, siteId, ct);
+            if ((solde?.Quantite ?? 0m) < g.Sum(l => l.QuantiteBase))
+            {
+                manquants.Add(g.Key);
+            }
+        }
+
+        return manquants;
+    }
+
     private static decimal CoutPondere(IEnumerable<LigneReceptionIntegration> lignes)
     {
         var liste = lignes.ToList();

@@ -169,6 +169,18 @@ public sealed class Vente : RacineAgregat, IEntiteSociete
         Statut = StatutVente.Annulee;
     }
 
+    /// <summary>
+    /// Annulation d'une vente non finalisée (client parti, erreur de saisie) : rien n'est sorti ni encaissé au titre de
+    /// cette vente, la ligne reste pour l'historique avec son motif. Une vente validée, elle, passe par un retour (V-10).
+    /// </summary>
+    public void AnnulerBrouillon(string motif)
+    {
+        Garde.Verifier(Statut is StatutVente.Brouillon or StatutVente.EnAttenteValidation, "RM-302", "Une vente finalisée ne s'annule pas ici : passer par un retour ou un avoir.");
+        Garde.Verifier(!string.IsNullOrWhiteSpace(motif), "RM-302", "L'annulation d'une vente est motivée.");
+        MotifAnnulation = motif;
+        Statut = StatutVente.Annulee;
+    }
+
     /// <summary>Montants arrondis explicitement à 2 décimales, ligne par ligne (RM-005) : le ticket se recalcule à la main.</summary>
     private void Calculer()
     {

@@ -113,8 +113,14 @@ public sealed class ModuleVentes : IModule
             .ExigerIdempotence();
 
         // --- Caisse (V-09, RM-301, RM-302) ---
-        societe.MapGet("/ventes", async (Guid societeId, ServiceCaisse s, CancellationToken ct) => (await s.ListerDuJourAsync(societeId, ct)).VersHttp(Results.Ok))
+        societe.MapGet("/ventes", async (Guid societeId, StatutVente? statut, ServiceCaisse s, CancellationToken ct)
+                => (await s.ListerAsync(societeId, statut, ct)).VersHttp(Results.Ok))
             .ExigerPermission(CodesPermission.VentesLire);
+
+        societe.MapPost("/ventes/{id:guid}/annulation", async (Guid societeId, Guid id, ServiceCaisse s, CancellationToken ct)
+                => (await s.AnnulerAsync(societeId, id, ct)).VersHttp(Results.Ok))
+            .ExigerPermission(CodesPermission.VentesCreer)
+            .ExigerIdempotence();
 
         societe.MapGet("/ventes/{id:guid}", async (Guid societeId, Guid id, ServiceCaisse s, CancellationToken ct) => (await s.TrouverAsync(societeId, id, ct)).VersHttp(Results.Ok))
             .ExigerPermission(CodesPermission.VentesLire);

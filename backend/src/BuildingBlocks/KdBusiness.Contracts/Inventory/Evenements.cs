@@ -26,6 +26,12 @@ public interface IStockVentes
 
     /// <summary>Compensation si la vente n'a pas pu être enregistrée après la sortie : contrepassation tracée, idempotente.</summary>
     Task AnnulerSortieAsync(Guid societeId, string referenceVente, string motif, CancellationToken ct);
+
+    /// <summary>
+    /// Contrôle préalable à la création d'une vente : vrai si le site a assez de stock pour chaque ligne (ou si la société
+    /// autorise le stock négatif). Indicatif : seule la sortie, à la finalisation, fait foi sous concurrence (RM-106).
+    /// </summary>
+    Task<IReadOnlyList<Guid>> ArticlesInsuffisantsAsync(Guid societeId, Guid siteId, IReadOnlyList<LigneSortieVente> lignes, CancellationToken ct);
 }
 
 /// <param name="QuantiteBase">En unité de base de l'article.</param>

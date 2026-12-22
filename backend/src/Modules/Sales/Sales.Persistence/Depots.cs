@@ -36,9 +36,10 @@ internal sealed class DepotVentes(SalesDbContext db) : IDepotVentes
     public Task<Vente?> TrouverVenteAsync(Guid societeId, Guid id, CancellationToken ct)
         => db.Ventes.Include(v => v.Lignes).Include(v => v.Reglements).AsSplitQuery().FirstOrDefaultAsync(v => v.SocieteId == societeId && v.Id == id, ct);
 
-    public async Task<IReadOnlyList<Vente>> ListerVentesAsync(Guid societeId, DateTime depuisUtc, CancellationToken ct)
+    public async Task<IReadOnlyList<Vente>> ListerVentesAsync(Guid societeId, DateTime depuisUtc, StatutVente? statut, CancellationToken ct)
         => await db.Ventes.AsNoTracking().Include(v => v.Lignes).Include(v => v.Reglements).AsSplitQuery()
-            .Where(v => v.SocieteId == societeId && v.CreeLeUtc >= depuisUtc).OrderByDescending(v => v.CreeLeUtc).Take(200).ToListAsync(ct);
+            .Where(v => v.SocieteId == societeId && v.CreeLeUtc >= depuisUtc && (statut == null || v.Statut == statut))
+            .OrderByDescending(v => v.CreeLeUtc).Take(200).ToListAsync(ct);
 
     public Task<bool> EncaissementDejaUtiliseAsync(Guid encaissementId, CancellationToken ct)
         => db.Set<ReglementVente>().AnyAsync(r => r.EncaissementId == encaissementId, ct);
