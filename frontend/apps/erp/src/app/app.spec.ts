@@ -9,6 +9,7 @@ import { TraductionService } from './core/i18n/traduction.service';
 import { profilDemoInterceptor } from './core/api/profil-demo.interceptor';
 import { Article, regrouperStock } from './core/api/modeles';
 import { menuPour } from './layout/menu';
+import { operationsPour } from './pages/clients/operations';
 
 const profil = (role: string) => PROFILS_DEMO.find((p) => p.role === role)!;
 
@@ -89,5 +90,18 @@ describe('Socle ERP (F-12)', () => {
     expect(lignes.map((l) => l.etat)).toEqual(['normal', 'alerte', 'critique']);
     expect(lignes[0].total).toBe(40);
     expect(lignes[0].valeur).toBe(80);
+  });
+
+  it('fiche client : chaque rôle ne voit que ses opérations, et on ne débloque que ce qui est bloqué', () => {
+    const session = TestBed.inject(SessionService);
+    const operations = (role: string, bloque: boolean) => {
+      session.connecter(profil(role));
+      return operationsPour((p) => session.aLaPermission(p), bloque);
+    };
+    expect(operations('VTE', false)).toEqual(['depot', 'remboursement', 'plafond', 'blocage']);
+    expect(operations('VTE', true)).toEqual(['depot', 'remboursement', 'plafond']);
+    expect(operations('CAIS', false)).toEqual(['depot']);
+    expect(operations('PDG', false)).toEqual([]);
+    expect(operations('PDG', true)).toEqual(['deblocage']);
   });
 });

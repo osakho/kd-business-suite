@@ -15,6 +15,20 @@ export interface LigneBonCommande { id: string; designation: string; quantite: n
 export interface BonCommande { id: string; numero: string; fournisseurId: string; devise: string; total: number; statut: string; creeParId: string; lignes: LigneBonCommande[]; }
 export interface Fournisseur { id: string; code: string; raisonSociale: string; statut: string; }
 
+export interface Client {
+  id: string; code: string; nom: string; telephone: string | null; type: string; devise: string;
+  plafondCredit: number; plafondPropose: number | null; plafondProposeParId: string | null; bloque: boolean; motifBlocage: string | null;
+}
+export interface MouvementProvision {
+  id: string; type: string; montant: number; soldeApres: number; documentType: string | null; documentReference: string | null;
+  motif: string; acteurId: string; dateUtc: string;
+}
+export interface Provision { solde: number; devise: string; mouvements: MouvementProvision[]; }
+export interface DemandeRemboursement {
+  id: string; clientId: string; montant: number; devise: string; motif: string; exigePdg: boolean; statut: string; demandeParId: string; motifRefus: string | null;
+}
+export interface ControleCredit { accorde: boolean; encours: number; message: string; }
+
 export type EtatStock = 'normal' | 'alerte' | 'critique';
 
 export interface LigneStock { article: Article; parSite: Map<string, number>; total: number; valeur: number; etat: EtatStock; }
@@ -44,4 +58,5 @@ export const COULEUR_ETAT: Record<EtatStock, string> = { normal: 'vert', alerte:
 
 export const COULEUR_STATUT: Record<string, string> = {
   EnAttenteValidation: 'orange', Valide: 'bleu', PartiellementRecu: 'bleu', Recu: 'vert', Actif: 'vert', Annule: 'rouge', Suspendu: 'rouge',
+  EnAttente: 'orange', Validee: 'vert', Refusee: 'rouge',
 };

@@ -79,11 +79,31 @@ public class DemoTests(FixtureSqlServer fixture)
         var attente = Assert.Single(bons!, b => b.GetProperty("statut").GetString() == "EnAttenteValidation").GetProperty("id").GetGuid();
         Assert.Equal(HttpStatusCode.Forbidden, (await ValiderAsync(app.ClientDemo("ACH"), attente)).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await ValiderAsync(pdg, attente)).StatusCode);
+
+        // Clients : la provision de l'exemple du cahier vaut 35 000, et le gros remboursement est réservé au PDG (RM-504).
+        var clients = await pdg.GetFromJsonAsync<JsonElement[]>($"/api/v1/ventes/societes/{Kdm}/clients", Ct);
+        Assert.Equal(4, clients!.Length);
+        var btp = clients.Single(c => c.GetProperty("code").GetString() == "BTP-001").GetProperty("id").GetGuid();
+        Assert.Equal(35_000m, (await pdg.GetFromJsonAsync<JsonElement>($"/api/v1/ventes/societes/{Kdm}/clients/{btp}/provision", Ct)).GetProperty("solde").GetDecimal());
+        var demandes = await pdg.GetFromJsonAsync<JsonElement[]>($"/api/v1/ventes/societes/{Kdm}/remboursements-provision?statut=EnAttente", Ct);
+        var majeure = Assert.Single(demandes!, d => d.GetProperty("exigePdg").GetBoolean()).GetProperty("id").GetGuid();
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await RembourserAsync(app.ClientDemo("FIN"), majeure)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await RembourserAsync(pdg, majeure)).StatusCode);
     }
 
     private static async Task<HttpResponseMessage> ValiderAsync(HttpClient client, Guid bonCommande)
     {
         using var requete = new HttpRequestMessage(HttpMethod.Post, $"/api/v1/achats/societes/{Kdm}/bons-commande/{bonCommande}/validation");
+        requete.Headers.Add(EntetesKd.Idempotence, Guid.NewGuid().ToString());
+        return await client.SendAsync(requete, Ct);
+    }
+
+    private static async Task<HttpResponseMessage> RembourserAsync(HttpClient client, Guid demande)
+    {
+        using var requete = new HttpRequestMessage(HttpMethod.Post, $"/api/v1/ventes/societes/{Kdm}/remboursements-provision/{demande}/decision")
+        {
+            Content = JsonContent.Create(new { valider = true }),
+        };
         requete.Headers.Add(EntetesKd.Idempotence, Guid.NewGuid().ToString());
         return await client.SendAsync(requete, Ct);
     }

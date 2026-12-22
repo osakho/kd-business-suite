@@ -27,7 +27,7 @@ Objectif : zéro opération non tracée, rapprochement systématique des marchan
 ## Voir l'application (démonstration locale)
 Seul prérequis : Docker Desktop démarré. Double-cliquer sur `infrastructure/demo/demarrer-demo.cmd` (Windows) ou lancer
 `infrastructure/demo/demarrer-demo.sh` (Linux, macOS). Le navigateur s'ouvre sur http://localhost:4300 : choisir un profil
-(PDG, magasinier, acheteur…), sans mot de passe, sur des données fictives.
+(PDG, magasinier, responsable des ventes…), sans mot de passe, sur des données fictives.
 
 - Repartir de zéro : `demarrer-demo.cmd -Reinitialiser` (ou `demarrer-demo.sh --reinitialiser`).
 - Arrêter : bouton stop du projet `kd-business-demo` dans Docker Desktop.

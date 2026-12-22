@@ -27,8 +27,8 @@ export class SocieteService {
     return societe && (!permission || this.session.aLaPermission(permission)) ? `/api/v1/${module}/societes/${societe.id}/${chemin}` : undefined;
   }
 
-  poster(url: string, corps: unknown, motif?: string): Observable<unknown> {
-    return this.http.post(url, corps, motif ? { headers: { 'X-Motif': encodeURIComponent(motif) } } : {});
+  poster(url: string, corps: unknown, motif?: string, methode: 'POST' | 'PUT' = 'POST'): Observable<unknown> {
+    return this.http.request(methode, url, { body: corps, headers: motif ? { 'X-Motif': encodeURIComponent(motif) } : {} });
   }
 
   /** Message lisible : l'API renvoie la règle métier en clair dans le titre du ProblemDetails. */
