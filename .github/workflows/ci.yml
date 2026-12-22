@@ -121,7 +121,7 @@ jobs:
         run: |
           zstd -dc images.tar.zst | docker load
           echo "$JETON" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          # GHCR répond « denied » au tout premier envoi d'une nouvelle image, puis accepte : d'où les nouvelles tentatives.
+          # GHCR refuse parfois (« denied ») le premier envoi d'une nouvelle image, puis l'accepte : on réessaie.
           envoyer() {
             for essai in 1 2 3 4; do
               if docker push --quiet "$1"; then return 0; fi
