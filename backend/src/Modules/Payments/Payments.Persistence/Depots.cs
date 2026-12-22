@@ -61,4 +61,9 @@ internal sealed class LectureEncaissements(PaymentsDbContext db) : ILectureEncai
         => db.Encaissements.AsNoTracking().Where(e => e.SocieteId == societeId && e.Id == encaissementId)
             .Select(e => new EncaissementResume(e.Id, e.Numero, e.Moyen.ToString(), e.Montant, e.Devise, e.Statut.ToString(), e.DocumentType, e.DocumentReference))
             .FirstOrDefaultAsync(ct);
+
+    public async Task<IReadOnlyList<EncaissementResume>> DuDocumentAsync(Guid societeId, string documentType, string documentReference, CancellationToken ct)
+        => await db.Encaissements.AsNoTracking().Where(e => e.SocieteId == societeId && e.DocumentType == documentType && e.DocumentReference == documentReference)
+            .Select(e => new EncaissementResume(e.Id, e.Numero, e.Moyen.ToString(), e.Montant, e.Devise, e.Statut.ToString(), e.DocumentType, e.DocumentReference))
+            .ToListAsync(ct);
 }

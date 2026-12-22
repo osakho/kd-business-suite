@@ -129,6 +129,12 @@ public sealed class ServiceCaisse(
             return Erreur.Introuvable("Vente");
         }
 
+        // L'argent déjà reçu (ou en route) pour cette vente ne doit pas rester sans vente : on l'utilise, on ne l'efface pas.
+        Garde.Verifier(vente.Statut is StatutVente.Brouillon or StatutVente.EnAttenteValidation, "RM-302",
+            "Une vente finalisée ne s'annule pas ici : passer par un retour ou un avoir.");
+        var encaissementsVente = await encaissements.DuDocumentAsync(societeId, "Vente", vente.Numero, ct);
+        Garde.Verifier(encaissementsVente.All(e => e.Statut == "Echoue"), "RM-307",
+            "Cette vente a un encaissement confirmé ou en attente : la finaliser, ou traiter d'abord le remboursement de l'encaissement.");
         vente.AnnulerBrouillon(contexte.Motif ?? string.Empty);
         try
         {

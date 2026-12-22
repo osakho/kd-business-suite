@@ -289,6 +289,11 @@ public class CaisseTests(FixtureSqlServer fixture)
         var especes = await EspecesAsync(Vendeur(), 450m, (await Vendeur().GetFromJsonAsync<JsonElement>(Ventes($"ventes/{validee}"), Ct)).GetProperty("numero").GetString()!);
         await LireAsync(await FinaliserAsync(Caissier(), validee, new { moyen = "Especes", montant = 450m, encaissementId = especes }), HttpStatusCode.OK);
         Assert.Equal("RM-302", await RegleAsync(await PosterAsync(Vendeur(), Ventes($"ventes/{validee}/annulation"), new { }, "Erreur")));
+
+        // Une vente pour laquelle l'argent est déjà reçu ne s'annule pas : l'encaissement resterait orphelin.
+        var payee = await CreerVenteAsync(Vendeur(), article, site, 1m);
+        await EspecesAsync(Vendeur(), 450m, payee.GetProperty("numero").GetString()!);
+        Assert.Equal("RM-307", await RegleAsync(await PosterAsync(Vendeur(), Ventes($"ventes/{payee.GetProperty("id").GetGuid()}/annulation"), new { }, "Client parti")));
     }
 
     [Fact]
