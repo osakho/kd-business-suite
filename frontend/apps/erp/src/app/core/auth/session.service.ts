@@ -8,30 +8,60 @@ export interface Utilisateur {
   permissions: string[];
 }
 
-/** Profils de démonstration (développement uniquement) : la connexion OIDC réelle (Keycloak, D10) remplacera ce sélecteur. */
+const KDM = '01940000-0000-7000-8000-0000000000a1';
+const KDB = '01940000-0000-7000-8000-0000000000b1';
+
+/**
+ * Profils de démonstration (développement uniquement) : la connexion OIDC réelle (Keycloak, D10) remplacera ce sélecteur.
+ * Miroir de ProfilDemo.cs (identifiants) et de Catalogue.cs (permissions). Ici on ne fait que masquer : l'API tranche.
+ */
 export const PROFILS_DEMO: Utilisateur[] = [
   {
     id: '00000000-0000-0000-0000-0000000000d1',
     nom: 'Directeur général',
     role: 'PDG',
-    societes: ['01940000-0000-7000-8000-0000000000a1', '01940000-0000-7000-8000-0000000000b1'],
+    societes: [KDM, KDB],
     permissions: [
-      'organisation.lire', 'parametres.lire', 'audit.lire', 'ventes.lire', 'stocks.lire',
-      'validations.decider', 'tableau-bord-pdg.lire',
+      'organisation.lire', 'parametres.lire', 'audit.lire', 'ventes.lire', 'catalogue.lire', 'stocks.lire', 'achats.lire',
+      'commandes.valider', 'fournisseurs.valider', 'validations.decider', 'tableau-bord-pdg.lire',
     ],
+  },
+  {
+    id: '00000000-0000-0000-0000-0000000000f1',
+    nom: 'Chef financier',
+    role: 'FIN',
+    societes: [KDM, KDB],
+    permissions: [
+      'organisation.lire', 'parametres.lire', 'audit.lire', 'ventes.lire', 'catalogue.lire', 'stocks.lire', 'achats.lire',
+      'fournisseurs.valider', 'caisse.cloturer', 'validations.decider',
+    ],
+  },
+  {
+    id: '00000000-0000-0000-0000-0000000000a1',
+    nom: 'Acheteur KD MARKET',
+    role: 'ACH',
+    societes: [KDM],
+    permissions: ['organisation.lire', 'catalogue.lire', 'stocks.lire', 'achats.lire'],
+  },
+  {
+    id: '00000000-0000-0000-0000-0000000000b1',
+    nom: 'Magasinier',
+    role: 'MAG',
+    societes: [KDM, KDB],
+    permissions: ['organisation.lire', 'catalogue.lire', 'stocks.lire', 'stocks.mouvementer'],
   },
   {
     id: '00000000-0000-0000-0000-0000000000c1',
     nom: 'Caissier KD MARKET',
     role: 'CAIS',
-    societes: ['01940000-0000-7000-8000-0000000000a1'],
-    permissions: ['organisation.lire', 'ventes.creer', 'ventes.lire', 'caisse.cloturer'],
+    societes: [KDM],
+    permissions: ['organisation.lire', 'catalogue.lire', 'ventes.creer', 'ventes.lire', 'caisse.cloturer'],
   },
   {
     id: '00000000-0000-0000-0000-0000000000e1',
     nom: 'Administrateur technique',
     role: 'ADM',
-    societes: ['01940000-0000-7000-8000-0000000000a1', '01940000-0000-7000-8000-0000000000b1'],
+    societes: [KDM, KDB],
     permissions: ['organisation.lire', 'organisation.modifier', 'audit.lire'],
   },
 ];

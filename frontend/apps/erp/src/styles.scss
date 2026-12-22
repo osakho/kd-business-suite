@@ -1,24 +1,61 @@
 /* Thèmes clair / sombre par variables CSS ; propriétés logiques (inline/block) pour le RTL arabe. */
 :root, [data-theme='clair'] {
-  --kd-fond: #f5f6f8;
+  --kd-fond: #f3f4f6;
   --kd-surface: #ffffff;
-  --kd-bordure: #dde1e6;
-  --kd-texte: #1d2530;
-  --kd-texte-secondaire: #5b6675;
-  --kd-accent: #0b5cad;
-  --kd-accent-doux: #e3eefa;
-  --kd-erreur: #b3261e;
+  --kd-surface-2: #f9fafb;
+  --kd-bordure: #e5e7eb;
+  --kd-texte: #111827;
+  --kd-texte-secondaire: #4b5563;
+  --kd-accent: #b45309;
+  --kd-primaire: #1e3a5f;
+  --kd-erreur: #b91c1c;
+  --kd-rouge-doux: #fee2e2; --kd-rouge: #991b1b;
+  --kd-orange-doux: #ffedd5; --kd-orange: #9a3412;
+  --kd-vert-doux: #ecfdf5; --kd-vert: #065f46;
+  --kd-bleu-doux: #eff6ff; --kd-bleu: #1e3a8a;
 }
 [data-theme='sombre'] {
   --kd-fond: #11161d;
   --kd-surface: #1a212b;
+  --kd-surface-2: #202935;
   --kd-bordure: #2c3542;
   --kd-texte: #e6eaf0;
-  --kd-texte-secondaire: #9aa6b5;
-  --kd-accent: #6fb1ff;
-  --kd-accent-doux: #1c3550;
+  --kd-texte-secondaire: #a3aebc;
+  --kd-accent: #f0a04b;
+  --kd-primaire: #35608f;
   --kd-erreur: #ff8a80;
+  --kd-rouge-doux: #4a1f22; --kd-rouge: #ffb4ab;
+  --kd-orange-doux: #47301a; --kd-orange: #ffc48a;
+  --kd-vert-doux: #16382d; --kd-vert: #8fe0bd;
+  --kd-bleu-doux: #1b2d47; --kd-bleu: #a9cbff;
 }
-html, body { margin: 0; background: var(--kd-fond); color: var(--kd-texte); font-family: system-ui, 'Segoe UI', 'Noto Sans Arabic', sans-serif; }
-button, select { font: inherit; padding: .4rem .8rem; border-radius: .4rem; border: 1px solid var(--kd-bordure); background: var(--kd-surface); color: var(--kd-texte); cursor: pointer; }
-.erreur { color: var(--kd-erreur); }
+html, body { margin: 0; background: var(--kd-fond); color: var(--kd-texte); font-family: 'Inter Variable', system-ui, 'Segoe UI', 'Noto Sans Arabic', sans-serif; }
+h1, .chiffre { font-family: 'Space Grotesk Variable', 'Inter Variable', system-ui, 'Noto Sans Arabic', sans-serif; font-weight: 700; }
+h1 { margin: 0; font-size: 1.6rem; }
+h2 { margin: 0; font-size: 1rem; }
+a { color: var(--kd-accent); }
+button, select, input { font: inherit; font-size: .875rem; min-block-size: 2.5rem; padding: 0 .9rem; border-radius: .6rem; border: 1px solid var(--kd-bordure); background: var(--kd-surface); color: var(--kd-texte); box-sizing: border-box; }
+button { cursor: pointer; }
+button:disabled { opacity: .55; cursor: default; }
+button.principal { background: var(--kd-primaire); border-color: var(--kd-primaire); color: #fff; font-weight: 600; }
+:focus-visible { outline: 2px solid var(--kd-accent); outline-offset: 2px; }
+
+/* Briques communes aux écrans (style de la maquette validée). */
+.page { display: flex; flex-direction: column; gap: 1.25rem; }
+.carte { background: var(--kd-surface); border: 1px solid var(--kd-bordure); border-radius: .75rem; padding: 1.1rem; }
+.entete-carte { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
+.tableau { overflow-x: auto; background: var(--kd-surface); border: 1px solid var(--kd-bordure); border-radius: .75rem; }
+.tableau table { border-collapse: collapse; inline-size: 100%; font-size: .82rem; }
+.tableau th { text-align: start; font-weight: 600; color: var(--kd-texte-secondaire); background: var(--kd-surface-2); white-space: nowrap; }
+.tableau th, .tableau td { padding: .65rem .8rem; border-block-end: 1px solid var(--kd-bordure); }
+.tableau tbody tr:last-child td { border-block-end: none; }
+.tableau .nombre { text-align: end; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.secondaire { color: var(--kd-texte-secondaire); font-size: .78rem; }
+.info { background: var(--kd-bleu-doux); color: var(--kd-bleu); border-radius: .75rem; padding: .75rem 1rem; font-size: .82rem; }
+.succes { background: var(--kd-vert-doux); color: var(--kd-vert); border-radius: .75rem; padding: .75rem 1rem; font-size: .82rem; }
+.erreur { background: var(--kd-rouge-doux); color: var(--kd-rouge); border-radius: .75rem; padding: .75rem 1rem; font-size: .82rem; }
+.badge { display: inline-block; font-size: .7rem; font-weight: 700; border-radius: .4rem; padding: .2rem .5rem; white-space: nowrap; background: var(--kd-surface-2); color: var(--kd-texte-secondaire); }
+.badge.rouge { background: var(--kd-rouge-doux); color: var(--kd-rouge); }
+.badge.orange { background: var(--kd-orange-doux); color: var(--kd-orange); }
+.badge.vert { background: var(--kd-vert-doux); color: var(--kd-vert); }
+.badge.bleu { background: var(--kd-bleu-doux); color: var(--kd-bleu); }

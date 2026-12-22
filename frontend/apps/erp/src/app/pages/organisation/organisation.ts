@@ -1,32 +1,42 @@
-import { HttpClient } from '@angular/common/http';
+import { httpResource } from '@angular/common/http';
 import { Component, inject } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { catchError, map, of } from 'rxjs';
+import { Site } from '../../core/api/modeles';
+import { CleTraduction } from '../../core/i18n/dictionnaires';
 import { TraductionService } from '../../core/i18n/traduction.service';
-
-interface Societe { id: string; code: string; raisonSociale: string; deviseParDefaut: string; }
+import { SocieteService } from '../../core/societe/societe.service';
 
 @Component({
   selector: 'app-organisation',
   template: `
-    <h1>{{ i18n.t('organisation.societes') }}</h1>
-    @if (societes(); as r) {
-      @if (r.erreur) {
-        <p class="erreur">API : {{ r.erreur }} (la connexion OIDC réelle arrive avec la story F-05 côté front).</p>
-      } @else {
-        <ul>
-          @for (s of r.donnees; track s.id) { <li><strong>{{ s.code }}</strong> — {{ s.raisonSociale }} ({{ s.deviseParDefaut }})</li> }
-        </ul>
+    <div class="page">
+      <h1>{{ i18n.t('menu.organisation') }}</h1>
+      <h2>{{ i18n.t('organisation.sites') }} · {{ societe.active()?.raisonSociale }}</h2>
+      @if (sites.error(); as e) {
+        <p class="erreur" role="alert">{{ societe.messageErreur(e) }}</p>
+      } @else if (sites.hasValue()) {
+        <div class="sites">
+          @for (s of sites.value(); track s.id) {
+            <section class="carte">
+              <span class="badge bleu">{{ i18n.t(cle(s.type)) }}</span>
+              <h2>{{ s.nom }}</h2>
+              <span class="secondaire">{{ s.adresse }}</span>
+            </section>
+          }
+        </div>
       }
-    }
+    </div>
+  `,
+  styles: `
+    .sites { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .9rem; }
+    .carte { display: grid; gap: .5rem; justify-items: start; }
   `,
 })
 export class Organisation {
   protected readonly i18n = inject(TraductionService);
-  protected readonly societes = toSignal(
-    inject(HttpClient).get<Societe[]>('/api/v1/organisation/societes').pipe(
-      map((donnees) => ({ donnees, erreur: null as string | null })),
-      catchError((e: { status: number }) => of({ donnees: [] as Societe[], erreur: `HTTP ${e.status}` })),
-    ),
-  );
+  protected readonly societe = inject(SocieteService);
+  protected readonly sites = httpResource<Site[]>(() => this.societe.url('organisation', 'sites'));
+
+  protected cle(type: string): CleTraduction {
+    return `site.${type}` as CleTraduction;
+  }
 }

@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using KdBusiness.Api;
+using KdBusiness.Api.Demo;
 using KdBusiness.Infrastructure.Persistence;
 using KdBusiness.Infrastructure.Web;
 using Serilog;
@@ -9,6 +10,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Host.UseSerilog((ctx, cfg) => cfg.ReadFrom.Configuration(ctx.Configuration).Enrich.FromLogContext().WriteTo.Console(formatProvider: System.Globalization.CultureInfo.InvariantCulture));
 
 builder.Services.AjouterSocleApi(builder.Configuration, Composition.Modules);
+var modeDemo = builder.AjouterModeDemo();
 
 var app = builder.Build();
 
@@ -18,6 +20,10 @@ if (migrerPuisQuitter || app.Configuration.GetValue<bool>("Base:MigrerAuDemarrag
 {
     await EnregistrementPersistence.AppliquerMigrationsAsync(app.Services);
     await Composition.AmorcerAsync(app.Services);
+    if (modeDemo)
+    {
+        await AmorceurDemo.AmorcerAsync(app.Services);
+    }
 }
 
 if (migrerPuisQuitter)
