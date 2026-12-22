@@ -95,6 +95,14 @@ par mouvement (index filtré). Trigger `TR_MouvementStock_AjoutSeul` : `UPDATE`/
 Contrainte applicative RM-203 : `BonCommande.CreeParId`, `Reception.RecuParId`, `FactureFournisseur.AutoriseParId`
 tous différents.
 
+Implémentation lot 2 (phase 3) : `Fournisseur` (statut `EnAttenteValidation` à la création et à chaque changement de
+RIB, `SoumisParId` ≠ `ValideParId`), `BonCommande` + `LigneBonCommande` (`QuantiteRecue` ≤ `Quantite` par contrainte
+`CHECK`, `rowversion`, `NombreFactures` pour sérialiser la facturation), `Reception` + `LigneReception` (coût = prix du
+BC), `FactureFournisseur` + `LigneFacture` (unique par fournisseur et numéro, statut `Rapprochee` / `EnEcart` /
+`PaiementAutorise`, écarts en texte). Quantités en unité de base, prix en devise de la société. La réception publie
+`ReceptionEnregistreeIntegration` ; le module Stock crée les `EntreeAchat` (index unique `UX_MouvementStock_Source`
+contre le rejeu). Demande d'achat, consultation et `PaiementFournisseur` : lots ultérieurs / phase 4.
+
 ## 5. Ventes, clients, provisions, paiements
 
 ```mermaid

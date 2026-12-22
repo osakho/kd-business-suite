@@ -40,6 +40,12 @@
     <Project Path="src/Modules/Organization/Organization.Domain/Organization.Domain.csproj" />
     <Project Path="src/Modules/Organization/Organization.Persistence/Organization.Persistence.csproj" />
   </Folder>
+  <Folder Name="/src/Modules/Procurement/">
+    <Project Path="src/Modules/Procurement/Procurement.Api/Procurement.Api.csproj" />
+    <Project Path="src/Modules/Procurement/Procurement.Application/Procurement.Application.csproj" />
+    <Project Path="src/Modules/Procurement/Procurement.Domain/Procurement.Domain.csproj" />
+    <Project Path="src/Modules/Procurement/Procurement.Persistence/Procurement.Persistence.csproj" />
+  </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Approvals.Domain.Tests/Approvals.Domain.Tests.csproj" />
     <Project Path="tests/Architecture.Tests/Architecture.Tests.csproj" />
@@ -50,5 +56,6 @@
     <Project Path="tests/Inventory.Domain.Tests/Inventory.Domain.Tests.csproj" />
     <Project Path="tests/KdBusiness.SharedKernel.Tests/KdBusiness.SharedKernel.Tests.csproj" />
     <Project Path="tests/Organization.Domain.Tests/Organization.Domain.Tests.csproj" />
+    <Project Path="tests/Procurement.Domain.Tests/Procurement.Domain.Tests.csproj" />
   </Folder>
 </Solution>

@@ -33,7 +33,7 @@ Chaque story a des critères d'acceptation testables et cite les règles `RM-xxx
 | F-13 | Serilog + OpenTelemetry + corrélation | S | S | `CorrelationId` visible du front à l'audit | partiel : Serilog, OpenTelemetry, corrélation jusqu'à l'audit ; export OTLP à brancher |
 
 ## Phase 3 — Marchandises et ventes (en cours, livrée par lots)
-Lot 1 = socle marchandises (V-01 à V-03). Lots suivants proposés : achats (V-06), clients/crédit/provisions (V-07, V-08),
+Lot 1 = socle marchandises (V-01 à V-03), lot 2 = achats (V-06). Lots suivants proposés : clients/crédit/provisions (V-07, V-08),
 caisse et paiements (V-09 à V-11), puis inventaires, alertes, devis (V-04, V-05, V-12).
 
 | ID | Story | Prio | Taille | Règles | Statut |
@@ -43,7 +43,7 @@ caisse et paiements (V-09 à V-11), puis inventaires, alertes, devis (V-04, V-05
 | V-03 | Vente simultanée du dernier article | M | M | RM-106 (test §16) | livré (lot 1) : `Scenario_VenteSimultaneeDernierArticle_UneSeuleReussit_RM106` |
 | V-04 | Inventaires tournants / surprise, double comptage | M | M | RM-104 | à faire |
 | V-05 | Alertes de seuil + escalade | S | M | RM-107 | à faire (seuils déjà portés par l'article, événement `MouvementStockEnregistreIntegration` publié) |
-| V-06 | Fournisseurs, BC, réceptions, factures, rapprochement 3 voies | M | L | RM-201..204 | à faire |
+| V-06 | Fournisseurs, BC, réceptions, factures, rapprochement 3 voies | M | L | RM-201..204 | livré (lot 2) : fournisseur validé par un autre (RIB modifié = revalidation), BC validé par un autre, réception par une 3e personne → entrées de stock via l'outbox, facture rapprochée à la saisie, autorisation de paiement ; circuit à seuils (DIR, PDG > 500 000 / > 1 000 000) en attente de F-11 ; demande d'achat et consultation non couvertes ; paiement en phase 4 |
 | V-07 | Clients, plafond de crédit, blocage, déblocage PDG | M | M | RM-501 | à faire |
 | V-08 | Provisions (dépôt, consommation, remboursement), concurrence | M | M | RM-502..504 | à faire |
 | V-09 | POS : détail/gros, paiement mixte, remises, tickets | M | L | RM-301, RM-302 | à faire |

@@ -14,4 +14,7 @@ public static class ClesParametres
 {
     /// <summary>RM-106 : stock négatif interdit sauf paramétrage explicite par société (« true »).</summary>
     public const string StockNegatifAutorise = "stock.negatif.autorise";
+
+    /// <summary>RM-202 : écart de prix toléré (en %) entre facture et bon de commande.</summary>
+    public const string ToleranceRapprochementPrix = "achats.rapprochement.tolerance.prix";
 }

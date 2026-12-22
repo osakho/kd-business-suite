@@ -42,6 +42,7 @@ public static class ParametresParDefaut
     public const string CleCreditBlocageRetardJours = "credit.blocage.retard.jours";
     public const string CleValorisationStock = "stock.valorisation";
     public const string CleStockNegatifAutorise = "stock.negatif.autorise";
+    public const string CleToleranceRapprochementPrix = "achats.rapprochement.tolerance.prix";
 
     public static IReadOnlyDictionary<string, (string Valeur, string Description)> Tous { get; } = new Dictionary<string, (string, string)>
     {
@@ -52,6 +53,7 @@ public static class ParametresParDefaut
         [CleCreditBlocageRetardJours] = ("15", "D2 : blocage automatique après N jours de retard"),
         [CleValorisationStock] = ("CMP", "D7 : coût moyen pondéré"),
         [CleStockNegatifAutorise] = ("false", "RM-106 : stock négatif interdit (true = autorisé pour la société, audité)"),
+        [CleToleranceRapprochementPrix] = ("0", "RM-202 : écart de prix toléré (%) entre facture fournisseur et bon de commande"),
     };
 }
 

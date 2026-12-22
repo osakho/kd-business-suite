@@ -26,6 +26,13 @@ public static class CodesPermission
     public const string StocksLire = "stocks.lire";
     public const string StocksMouvementer = "stocks.mouvementer";
     public const string StocksContrepasser = "stocks.contrepasser";
+    public const string AchatsLire = "achats.lire";
+    public const string FournisseursGerer = "fournisseurs.gerer";
+    public const string FournisseursValider = "fournisseurs.valider";
+    public const string CommandesCreer = "commandes.creer";
+    public const string CommandesValider = "commandes.valider";
+    public const string ReceptionsEnregistrer = "receptions.enregistrer";
+    public const string FacturesFournisseursSaisir = "factures-fournisseurs.saisir";
     public const string PaiementsFournisseursValider = "paiements-fournisseurs.valider";
     public const string ComptabiliteEcrire = "comptabilite.ecrire";
     public const string ValidationsDecider = "validations.decider";
