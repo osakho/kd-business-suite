@@ -11,3 +11,4 @@ les conséquences. On ne modifie pas un ADR accepté : on en écrit un nouveau q
 | [0004](0004-mobile-maui.md) | .NET MAUI pour l'application mobile | Accepté |
 | [0005](0005-identite-permissions.md) | Permissions par action + filtre société + RLS | Accepté |
 | [0006](0006-choix-techniques-phase2.md) | Choix techniques des fondations (phase 2) | Proposé |
+| [0007](0007-pipeline-ci-cd.md) | Pipeline CI/CD : verdict unique, images essayées puis publiées | Proposé |

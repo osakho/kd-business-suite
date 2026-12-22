@@ -1,18 +1,16 @@
 name: Frontend (Angular)
 
 on:
-  pull_request:
-    paths: ["frontend/**", ".github/workflows/frontend.yml"]
-  push:
-    branches: [master]
-    paths: ["frontend/**", ".github/workflows/frontend.yml"]
+  workflow_call: # lancé par ci.yml
 
 permissions:
   contents: read
 
 jobs:
   build-test:
+    name: Build et tests
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: frontend

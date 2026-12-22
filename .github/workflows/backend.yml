@@ -1,18 +1,16 @@
 name: Backend (.NET)
 
 on:
-  pull_request:
-    paths: ["backend/**", ".github/workflows/backend.yml"]
-  push:
-    branches: [master]
-    paths: ["backend/**", ".github/workflows/backend.yml"]
+  workflow_call: # lancé par ci.yml
 
 permissions:
   contents: read
 
 jobs:
   build-test:
+    name: Build et tests
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: backend
@@ -31,18 +29,5 @@ jobs:
         run: dotnet build --no-restore -c Release
       - name: Tests (domaine, architecture, intégration SQL Server via Testcontainers)
         run: dotnet test --no-build -c Release --logger "trx;LogFileName=resultats.trx"
-      - name: Migrations à jour avec le modèle
-        run: |
-          dotnet tool restore
-          dotnet ef migrations has-pending-model-changes -p src/BuildingBlocks/KdBusiness.Infrastructure -c AuditDbContext
-          dotnet ef migrations has-pending-model-changes -p src/Modules/Configuration/Configuration.Persistence -c ConfigurationDbContext
-          dotnet ef migrations has-pending-model-changes -p src/Modules/Organization/Organization.Persistence -c OrganizationDbContext
-
-  image-docker:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - name: Construire les images API et Worker
-        run: |
-          docker build --target api -t kd-api backend
-          docker build --target worker -t kd-worker backend
+      - name: Migrations à jour avec le modèle (tous les DbContext)
+        run: ../infrastructure/ci/verifier-migrations.sh Release

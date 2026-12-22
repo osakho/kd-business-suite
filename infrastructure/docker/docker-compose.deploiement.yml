@@ -1,0 +1,64 @@
+# Pile de déploiement, neutre vis-à-vis de l'hébergeur (D9) : images publiées par la CI, aucun build sur le serveur.
+# Variables obligatoires : KD_VERSION (ex. sha-<commit>), SQL_SA_MOT_DE_PASSE, KD_AUTH_AUTORITE (URL HTTPS du realm).
+# À compléter avec D9 avant la production : HTTPS devant `web`, sauvegardes, compte SQL applicatif restreint (ADR-0006).
+name: kd-business-deploiement
+
+x-commun: &commun
+  restart: unless-stopped
+  logging: { driver: json-file, options: { max-size: 10m, max-file: "5" } }
+
+x-connexion: &connexion
+  ConnectionStrings__KdBusiness: "Server=sqlserver;Database=KdBusiness;User Id=sa;Password=${SQL_SA_MOT_DE_PASSE:?définir SQL_SA_MOT_DE_PASSE};TrustServerCertificate=True"
+
+services:
+  sqlserver:
+    <<: *commun
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${SQL_SA_MOT_DE_PASSE:?définir SQL_SA_MOT_DE_PASSE}
+      TZ: Africa/Nouakchott
+    volumes: [sqldata:/var/opt/mssql]
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q 'SELECT 1' || exit 1"]
+      interval: 5s
+      retries: 24
+      start_period: 20s
+
+  # Tâche unique : l'API ne démarre que si la base est à jour. Une migration en échec bloque la mise en service.
+  migrations:
+    image: ${KD_REGISTRE:-ghcr.io/osakho/kd-business-suite}/api:${KD_VERSION:?définir KD_VERSION}
+    command: ["--migrer"]
+    restart: "no"
+    depends_on:
+      sqlserver: { condition: service_healthy }
+    environment:
+      <<: *connexion
+      Authentification__Autorite: ${KD_AUTH_AUTORITE:?définir KD_AUTH_AUTORITE}
+
+  api:
+    <<: *commun
+    image: ${KD_REGISTRE:-ghcr.io/osakho/kd-business-suite}/api:${KD_VERSION:?définir KD_VERSION}
+    depends_on:
+      migrations: { condition: service_completed_successfully }
+    environment:
+      <<: *connexion
+      Authentification__Autorite: ${KD_AUTH_AUTORITE:?définir KD_AUTH_AUTORITE}
+
+  worker:
+    <<: *commun
+    image: ${KD_REGISTRE:-ghcr.io/osakho/kd-business-suite}/worker:${KD_VERSION:?définir KD_VERSION}
+    depends_on:
+      migrations: { condition: service_completed_successfully }
+    environment:
+      <<: *connexion
+
+  web:
+    <<: *commun
+    image: ${KD_REGISTRE:-ghcr.io/osakho/kd-business-suite}/web:${KD_VERSION:?définir KD_VERSION}
+    depends_on:
+      api: { condition: service_started }
+    ports: ["${KD_PORT_WEB:-8080}:8080"]
+
+volumes:
+  sqldata:

@@ -21,7 +21,7 @@ Objectif : zéro opération non tracée, rapprochement systématique des marchan
 | `backend/` | solution .NET 10 (`KdBusiness.slnx`) : socle, modules, hôtes API et Worker, tests |
 | `frontend/` | workspace Angular 22 (`apps/erp`) |
 | `mobile/` | .NET MAUI (phase 6) |
-| `infrastructure/` | Docker Compose de développement |
+| `infrastructure/` | Docker Compose de développement et de déploiement, scripts de la CI |
 | `docs/` | règles, architecture, ADR, backlog |
 
 ## Démarrer en local
