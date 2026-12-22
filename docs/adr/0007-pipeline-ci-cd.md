@@ -21,7 +21,7 @@ ils ne se lancent pas, GitHub attend leur résultat indéfiniment. L'hébergemen
 ## Conséquences
 - La protection de `master` (PR obligatoire et « CI verte » exigée) s'active dans GitHub ; sans elle, une PR rouge
   reste fusionnable.
-- Le déploiement automatique vers un serveur sera ajouté quand D9 sera tranchée. `docker-compose.deploiement.yml` est
-  la base commune ; il reste à y ajouter HTTPS, sauvegardes et compte SQL applicatif restreint (ADR-0006).
+- Le déploiement se fait par SSH vers tout serveur Linux avec Docker ([guide](../exploitation/deploiement.md)) :
+  préproduction automatique, production manuelle avec approbation. La machine précise (D9) reste à choisir.
 - Revenir à une version précédente ne défait pas une migration : une migration doit rester compatible avec la version
   d'avant (ajouter d'abord, supprimer dans une version ultérieure).

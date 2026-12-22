@@ -20,7 +20,7 @@ fin() {
 }
 trap fin EXIT
 
-base="http://localhost:$KD_PORT_WEB"
+base="http://127.0.0.1:$KD_PORT_WEB"
 attendre_code() { # chemin, code attendu
   local obtenu=""
   for _ in $(seq 1 30); do

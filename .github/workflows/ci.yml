@@ -74,6 +74,8 @@ jobs:
           docker build -t kd/web:ci frontend
       - name: Essai de démarrage (migrations, santé, accès refusé sans jeton)
         run: KD_REGISTRE=kd KD_VERSION=ci infrastructure/ci/verifier-demarrage.sh
+      - name: Essai du déploiement (sauvegarde, version cassée, retour arrière)
+        run: infrastructure/ci/verifier-deploiement.sh
       - name: Conserver les images essayées
         if: github.event_name == 'push'
         run: docker save kd/api:ci kd/worker:ci kd/web:ci | zstd -T0 -o images.tar.zst
@@ -141,3 +143,14 @@ jobs:
             done
           done
           echo "Version publiée : \`sha-$GITHUB_SHA\`" >> "$GITHUB_STEP_SUMMARY"
+
+  preproduction:
+    name: Préproduction
+    needs: publier
+    # Inactif tant que la variable de dépôt DEPLOIEMENT_PREPROD ne vaut pas « oui » (serveur prêt).
+    if: ${{ !cancelled() && needs.publier.result == 'success' && vars.DEPLOIEMENT_PREPROD == 'oui' }}
+    uses: ./.github/workflows/deploiement.yml
+    with:
+      environnement: preproduction
+      version: sha-${{ github.sha }}
+    secrets: inherit

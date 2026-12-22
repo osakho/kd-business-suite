@@ -22,6 +22,7 @@ qui est responsable de chaque opération**.
 | Tables et conventions SQL | `docs/donnees/modele-donnees.md` |
 | Rôles, permissions, seuils de validation | `docs/securite/matrice-roles.md` |
 | Menaces et fraudes à couvrir | `docs/securite/menaces.md` |
+| Déployer, revenir en arrière, préparer un serveur | `docs/exploitation/deploiement.md` |
 | Points non tranchés | `docs/decisions-a-valider.md` |
 | Backlog et critères d'acceptation | `docs/backlog/backlog.md` |
 

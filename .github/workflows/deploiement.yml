@@ -1,0 +1,65 @@
+# Déploie une version déjà publiée sur un serveur, par SSH. Rien n'est construit ici.
+# Préproduction : lancé par ci.yml après publication. Production : à la main, avec approbation (environnement GitHub).
+# Chaque environnement fournit : variable SERVEUR ; secrets SSH_UTILISATEUR, SSH_CLE, SSH_EMPREINTE (ligne known_hosts).
+name: Déploiement
+
+on:
+  workflow_dispatch:
+    inputs:
+      environnement:
+        description: Serveur visé
+        type: choice
+        options: [preproduction, production]
+        required: true
+      version:
+        description: Version publiée (sha-<commit complet>)
+        type: string
+        required: true
+  workflow_call:
+    inputs:
+      environnement:
+        type: string
+        required: true
+      version:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  deployer:
+    name: Déployer en ${{ inputs.environnement }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: ${{ inputs.environnement }}
+    concurrency:
+      group: deploiement-${{ inputs.environnement }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: master
+          fetch-depth: 0
+      - name: La version vient de master
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          [[ "$VERSION" =~ ^sha-[0-9a-f]{40}$ ]] || { echo "Version invalide" >&2; exit 1; }
+          git merge-base --is-ancestor "${VERSION#sha-}" HEAD || { echo "Ce commit n'est pas sur master" >&2; exit 1; }
+          git checkout -q "${VERSION#sha-}"
+      - name: Déployer (sauvegarde, migrations, vérification, retour arrière si échec)
+        env:
+          VERSION: ${{ inputs.version }}
+          SERVEUR: ${{ vars.SERVEUR }}
+          UTILISATEUR: ${{ secrets.SSH_UTILISATEUR }}
+          CLE: ${{ secrets.SSH_CLE }}
+          EMPREINTE: ${{ secrets.SSH_EMPREINTE }}
+        run: |
+          install -d -m 700 ~/.ssh
+          (umask 077; printf '%s\n' "$CLE" > ~/.ssh/kd; printf '%s\n' "$EMPREINTE" > ~/.ssh/known_hosts)
+          distant() { ssh -i ~/.ssh/kd -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes "$UTILISATEUR@$SERVEUR" "$@"; }
+          tar -C infrastructure -cf - deploiement/deployer.sh docker/docker-compose.deploiement.yml docker/docker-compose.https.yml \
+            | distant 'tar -C /opt/kd-business --strip-components=1 -xf -'
+          distant "/opt/kd-business/deployer.sh $VERSION"
+          echo "\`$VERSION\` en service" >> "$GITHUB_STEP_SUMMARY"
