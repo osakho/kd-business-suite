@@ -116,14 +116,28 @@ jobs:
       - name: Publier exactement les images essayées
         env:
           JETON: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REGISTRE: ghcr.io/${{ github.repository }}
         run: |
           zstd -dc images.tar.zst | docker load
           echo "$JETON" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          # GHCR refuse parfois (« denied ») le premier envoi d'une nouvelle image, puis l'accepte : on réessaie.
+          envoyer() {
+            for essai in 1 2 3 4; do
+              if docker push --quiet "$1"; then return 0; fi
+              echo "Envoi refusé ($1), tentative $essai sur 4"
+              sleep $((essai * 10))
+            done
+            return 1
+          }
+          # « master » suit la dernière version : un ancien run relancé ne doit pas la faire reculer.
+          etiquettes=("sha-$GITHUB_SHA")
+          tete="$(gh api "repos/$GITHUB_REPOSITORY/commits/master" --jq .sha)"
+          if [ "$tete" = "$GITHUB_SHA" ]; then etiquettes+=(master); fi
           for image in api worker web; do
-            for etiquette in "sha-$GITHUB_SHA" master; do
+            for etiquette in "${etiquettes[@]}"; do
               docker tag "kd/$image:ci" "$REGISTRE/$image:$etiquette"
-              docker push "$REGISTRE/$image:$etiquette"
+              envoyer "$REGISTRE/$image:$etiquette"
             done
           done
           echo "Version publiée : \`sha-$GITHUB_SHA\`" >> "$GITHUB_STEP_SUMMARY"
