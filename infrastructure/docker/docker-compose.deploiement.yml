@@ -1,7 +1,6 @@
 # Pile de déploiement, neutre vis-à-vis de l'hébergeur (D9) : images publiées par la CI, aucun build sur le serveur.
 # Variables obligatoires : KD_VERSION (ex. sha-<commit>), SQL_SA_MOT_DE_PASSE, KD_AUTH_AUTORITE (URL HTTPS du realm).
-# Sur un serveur : ajouter docker-compose.https.yml et passer par infrastructure/deploiement/deployer.sh.
-# Reste à faire avant la production : compte SQL applicatif restreint (ADR-0006), copie des sauvegardes hors du serveur.
+# À compléter avec D9 avant la production : HTTPS devant `web`, sauvegardes, compte SQL applicatif restreint (ADR-0006).
 name: kd-business-deploiement
 
 x-commun: &commun
@@ -17,7 +16,6 @@ services:
     image: mcr.microsoft.com/mssql/server:2022-latest
     environment:
       ACCEPT_EULA: "Y"
-      MSSQL_PID: ${SQL_EDITION:-Express}
       MSSQL_SA_PASSWORD: ${SQL_SA_MOT_DE_PASSE:?définir SQL_SA_MOT_DE_PASSE}
       TZ: Africa/Nouakchott
     volumes: [sqldata:/var/opt/mssql]
@@ -60,8 +58,7 @@ services:
     image: ${KD_REGISTRE:-ghcr.io/osakho/kd-business-suite}/web:${KD_VERSION:?définir KD_VERSION}
     depends_on:
       api: { condition: service_started }
-    # Jamais exposé directement : HTTPS passe devant.
-    ports: ["127.0.0.1:${KD_PORT_WEB:-8080}:8080"]
+    ports: ["${KD_PORT_WEB:-8080}:8080"]
 
 volumes:
   sqldata:
