@@ -30,6 +30,8 @@
               }
             ],
             "styles": [
+              "node_modules/@fontsource-variable/inter/index.css",
+              "node_modules/@fontsource-variable/space-grotesk/index.css",
               "apps/erp/src/styles.scss"
             ]
           },

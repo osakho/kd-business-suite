@@ -1,15 +1,31 @@
-:host { display: flex; flex-direction: column; min-height: 100vh; }
-.barre {
-  display: flex; align-items: center; gap: .75rem; padding: .6rem 1rem;
-  background: var(--kd-surface); border-block-end: 1px solid var(--kd-bordure);
-}
-.espace { flex: 1; }
-.utilisateur { color: var(--kd-texte-secondaire); font-size: .9rem; }
-.corps { display: flex; flex: 1; }
+/* Le menu garde son fond bleu nuit dans les deux thèmes, comme sur la maquette. */
+:host { display: flex; min-block-size: 100vh; }
 .menu {
-  display: flex; flex-direction: column; gap: .25rem; padding: 1rem .5rem; inline-size: 14rem;
-  background: var(--kd-surface); border-inline-end: 1px solid var(--kd-bordure);
-  a { padding: .5rem .75rem; border-radius: .4rem; color: var(--kd-texte); text-decoration: none; }
-  a.actif, a:hover { background: var(--kd-accent-doux); color: var(--kd-accent); }
+  flex: none; inline-size: 15rem; box-sizing: border-box; padding: 1.25rem .9rem; display: flex; flex-direction: column; gap: 1.1rem;
+  background: #0f1b2d; color: #e5e7eb; position: sticky; inset-block-start: 0; block-size: 100vh; overflow-y: auto;
 }
-main { flex: 1; padding: 1.5rem; }
+.marque { display: flex; align-items: center; gap: .6rem; padding: .25rem .5rem; }
+.marque strong { display: block; color: #fff; font-size: .95rem; font-family: 'Space Grotesk Variable', sans-serif; }
+.marque small { color: #9ca3af; font-size: .7rem; }
+.logo { inline-size: 2.25rem; block-size: 2.25rem; border-radius: .5rem; background: #d97706; color: #0f1b2d; display: grid; place-items: center; font-weight: 700; font-family: 'Space Grotesk Variable', sans-serif; }
+.groupe { display: flex; flex-direction: column; gap: .15rem; }
+.titre-groupe { font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: #9ca3af; padding: .4rem .6rem; }
+.groupe a { padding: .65rem .6rem; border-radius: .5rem; color: #d1d5db; text-decoration: none; font-size: .875rem; }
+.groupe a:hover { background: #17263c; }
+.groupe a.actif { background: #1f2d44; color: #fff; font-weight: 600; }
+.a-venir { padding: .45rem .6rem; font-size: .8rem; color: #9ca3af; }
+.utilisateur { margin-block-start: auto; padding: .75rem .6rem 0; border-block-start: 1px solid #1f2d44; display: grid; gap: .6rem; font-size: .75rem; color: #9ca3af; }
+.utilisateur button { background: transparent; border-color: #374151; color: #e5e7eb; }
+.corps { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; }
+.barre { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; padding: 1.1rem 1.75rem 0; }
+.espace { flex: 1; }
+.societes { display: flex; gap: .25rem; padding: .25rem; background: var(--kd-surface); border: 1px solid var(--kd-bordure); border-radius: .65rem; }
+.societes button { border: none; background: transparent; min-block-size: 2.1rem; font-size: .8rem; font-weight: 600; border-radius: .45rem; }
+.societes button.choisie { background: var(--kd-primaire); color: #fff; }
+main { padding: 1.25rem 1.75rem 2.5rem; display: flex; flex-direction: column; gap: 1rem; }
+
+@media (max-width: 52rem) {
+  :host { flex-direction: column; }
+  .menu { inline-size: 100%; block-size: auto; position: static; }
+  .barre, main { padding-inline: 1rem; }
+}

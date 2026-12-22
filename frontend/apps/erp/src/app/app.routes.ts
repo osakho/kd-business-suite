@@ -21,6 +21,21 @@ export const routes: Routes = [
         canActivate: [exigerPermission(Permissions.organisationLire)],
         loadComponent: () => import('./pages/organisation/organisation').then((m) => m.Organisation),
       },
+      {
+        path: 'articles',
+        canActivate: [exigerPermission(Permissions.catalogueLire)],
+        loadComponent: () => import('./pages/articles/articles').then((m) => m.Articles),
+      },
+      {
+        path: 'stocks',
+        canActivate: [exigerPermission(Permissions.stocksLire)],
+        loadComponent: () => import('./pages/stocks/stocks').then((m) => m.Stocks),
+      },
+      {
+        path: 'achats',
+        canActivate: [exigerPermission(Permissions.achatsLire)],
+        loadComponent: () => import('./pages/achats/achats').then((m) => m.Achats),
+      },
       { path: 'interdit', loadComponent: () => import('./pages/interdit/interdit').then((m) => m.Interdit) },
       { path: '**', redirectTo: 'tableau-bord' },
     ],

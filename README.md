@@ -24,7 +24,16 @@ Objectif : zéro opération non tracée, rapprochement systématique des marchan
 | `infrastructure/` | Docker Compose de développement et de déploiement, scripts de la CI |
 | `docs/` | règles, architecture, ADR, backlog |
 
-## Démarrer en local
+## Voir l'application (démonstration locale)
+Seul prérequis : Docker Desktop démarré. Double-cliquer sur `infrastructure/demo/demarrer-demo.cmd` (Windows) ou lancer
+`infrastructure/demo/demarrer-demo.sh` (Linux, macOS). Le navigateur s'ouvre sur http://localhost:4300 : choisir un profil
+(PDG, magasinier, acheteur…), sans mot de passe, sur des données fictives.
+
+- Repartir de zéro : `demarrer-demo.cmd -Reinitialiser` (ou `demarrer-demo.sh --reinitialiser`).
+- Arrêter : bouton stop du projet `kd-business-demo` dans Docker Desktop.
+- Le mode démonstration (`Demo:Actif`) n'existe qu'en `Development` : ailleurs, l'API refuse de démarrer avec ce réglage.
+
+## Démarrer en local (développement)
 ```bash
 cd infrastructure/docker && cp .env.exemple .env   # choisir un mot de passe SQL
 docker compose up -d sqlserver redis
@@ -33,4 +42,5 @@ dotnet user-secrets set "ConnectionStrings:KdBusiness" "Server=localhost;Databas
 dotnet run --project src/Host/KdBusiness.Api        # migre, amorce KDM/KDB, écoute sur http://localhost:5080
 curl http://localhost:5080/health                    # Healthy
 cd ../frontend && npm ci && npm start                # http://localhost:4200
+# Profils et données fictives sans Keycloak : Demo__Actif=true avant dotnet run, et le Worker lancé à côté
 ```

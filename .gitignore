@@ -9,6 +9,7 @@ dist/
 .angular/
 # Secrets et environnement
 .env
+.env.demo
 appsettings.*.local.json
 *.pfx
 # OS / IDE

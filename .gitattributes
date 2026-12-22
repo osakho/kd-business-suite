@@ -1,0 +1,3 @@
+# Fins de ligne imposées : un clone Windows ne doit pas casser les scripts exécutés sous Linux, ni l'inverse.
+*.sh text eol=lf
+*.cmd text eol=crlf

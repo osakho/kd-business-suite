@@ -1,0 +1,63 @@
+# Démonstration LOCALE avec données fictives et choix de profil sans mot de passe. JAMAIS sur un serveur.
+# Lancement : infrastructure/demo/demarrer-demo.cmd (Windows) ou demarrer-demo.sh (Linux, macOS).
+# Seul le web est ouvert, et uniquement sur cette machine (127.0.0.1) : quiconque l'atteint peut agir comme le PDG.
+name: kd-business-demo
+
+x-api: &environnement
+  ConnectionStrings__KdBusiness: "Server=sqlserver;Database=KdBusiness_Demo;User Id=sa;Password=${SQL_SA_MOT_DE_PASSE:?lancer par demarrer-demo};TrustServerCertificate=True"
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${SQL_SA_MOT_DE_PASSE:?lancer par demarrer-demo}
+      TZ: Africa/Nouakchott
+    volumes: [sqldata:/var/opt/mssql]
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q 'SELECT 1' || exit 1"]
+      interval: 5s
+      retries: 36
+      start_period: 20s
+
+  # Crée la base et les données fictives, puis s'arrête.
+  preparation:
+    image: kd-demo/api
+    build: { context: ../../backend, target: api }
+    command: ["--migrer"]
+    depends_on:
+      sqlserver: { condition: service_healthy }
+    environment:
+      <<: *environnement
+      ASPNETCORE_ENVIRONMENT: Development
+      Demo__Actif: "true"
+
+  api:
+    image: kd-demo/api
+    depends_on:
+      preparation: { condition: service_completed_successfully }
+    environment:
+      <<: *environnement
+      ASPNETCORE_ENVIRONMENT: Development
+      Demo__Actif: "true"
+      Base__MigrerAuDemarrage: "false"
+
+  # Transforme les réceptions en entrées de stock (outbox).
+  worker:
+    image: kd-demo/worker
+    build: { context: ../../backend, target: worker }
+    depends_on:
+      preparation: { condition: service_completed_successfully }
+    environment:
+      <<: *environnement
+      DOTNET_ENVIRONMENT: Development
+
+  web:
+    image: kd-demo/web
+    build: { context: ../../frontend }
+    depends_on:
+      api: { condition: service_started }
+    ports: ["127.0.0.1:${KD_PORT_DEMO:-4300}:8080"]
+
+volumes:
+  sqldata:

@@ -29,7 +29,7 @@ Chaque story a des critères d'acceptation testables et cite les règles `RM-xxx
 | F-09 | Outbox + Worker + planificateur fuseau Nouakchott | M | M | événement publié une seule fois ; job 18 h 30 déclenché à l'heure locale | livré (planificateur maison, cf. ADR-0006) |
 | F-10 | Paramètres métier audités, séquences de documents | M | S | numéros uniques sous concurrence | livré (paramètres en lecture ; modification validée à faire) |
 | F-11 | Moteur de validation (règles, demandes, décisions) | M | L | créateur ne peut pas valider (RM-007) ; seuil PDG respecté (RM-702) | partiel : domaine + tests ; persistance et API à faire |
-| F-12 | Squelette Angular (auth, i18n FR/AR-RTL/EN, thèmes clair/sombre, client API généré) | M | M | connexion + menu selon permissions | partiel : squelette, menu, i18n, thèmes ; connexion OIDC et client API généré à faire |
+| F-12 | Squelette Angular (auth, i18n FR/AR-RTL/EN, thèmes clair/sombre, client API généré) | M | M | connexion + menu selon permissions | partiel : squelette, menu, i18n, thèmes, écrans tableau de bord, articles, stocks et achats, mode démonstration local ; connexion OIDC et client API généré à faire |
 | F-13 | Serilog + OpenTelemetry + corrélation | S | S | `CorrelationId` visible du front à l'audit | partiel : Serilog, OpenTelemetry, corrélation jusqu'à l'audit ; export OTLP à brancher |
 
 ## Phase 3 — Marchandises et ventes (en cours, livrée par lots)
