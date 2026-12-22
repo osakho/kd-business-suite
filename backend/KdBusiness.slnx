@@ -40,6 +40,12 @@
     <Project Path="src/Modules/Organization/Organization.Domain/Organization.Domain.csproj" />
     <Project Path="src/Modules/Organization/Organization.Persistence/Organization.Persistence.csproj" />
   </Folder>
+  <Folder Name="/src/Modules/Payments/">
+    <Project Path="src/Modules/Payments/Payments.Api/Payments.Api.csproj" />
+    <Project Path="src/Modules/Payments/Payments.Application/Payments.Application.csproj" />
+    <Project Path="src/Modules/Payments/Payments.Domain/Payments.Domain.csproj" />
+    <Project Path="src/Modules/Payments/Payments.Persistence/Payments.Persistence.csproj" />
+  </Folder>
   <Folder Name="/src/Modules/Procurement/">
     <Project Path="src/Modules/Procurement/Procurement.Api/Procurement.Api.csproj" />
     <Project Path="src/Modules/Procurement/Procurement.Application/Procurement.Application.csproj" />
@@ -62,6 +68,7 @@
     <Project Path="tests/Inventory.Domain.Tests/Inventory.Domain.Tests.csproj" />
     <Project Path="tests/KdBusiness.SharedKernel.Tests/KdBusiness.SharedKernel.Tests.csproj" />
     <Project Path="tests/Organization.Domain.Tests/Organization.Domain.Tests.csproj" />
+    <Project Path="tests/Payments.Domain.Tests/Payments.Domain.Tests.csproj" />
     <Project Path="tests/Procurement.Domain.Tests/Procurement.Domain.Tests.csproj" />
     <Project Path="tests/Sales.Domain.Tests/Sales.Domain.Tests.csproj" />
   </Folder>

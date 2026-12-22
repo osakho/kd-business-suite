@@ -141,6 +141,12 @@ consommations et remboursements (une vente ne consomme qu'une fois). `sales.Dema
 (Montant, `ExigePdg` figé à la demande, Statut, `MouvementId`) trace RM-504. `sales.EcheanceCredit` viendra avec les
 ventes à crédit (V-09). RLS sur les 5 tables, trigger ajout seul sur `MouvementProvision`.
 
+Implémentation lot 4 (phase 3) : `payments.Encaissement` (Numero `KDM-ENC-…`, Moyen limité à l'argent réellement reçu :
+`Especes`, `Bankily`, `Masrvi`, `Seddad`, `BIMBANK`, `Virement` — provision et crédit restent dans `sales`), `Source`
+(`Comptant`, `Webhook`, `Interrogation`), `rowversion` ; index unique `(Moyen, ReferenceExterne)`. La clé
+d'idempotence HTTP est dans `config.RequeteIdempotente` (F-08), pas dans la table. `payments.NotificationPasserelle`
+est en ajout seul (trigger) ; l'unicité `(Fournisseur, IdNotification)` ne porte que sur les signatures valides.
+
 ## 6. Trésorerie, clôtures et comptabilité
 
 | Table | Colonnes clés |

@@ -33,3 +33,16 @@ public static class ExtensionsPermissions
     public static TBuilder ExigerPermission<TBuilder>(this TBuilder builder, string permission) where TBuilder : IEndpointConventionBuilder
         => builder.RequireAuthorization(FournisseurPoliciesPermission.Prefixe + permission);
 }
+
+/// <summary>
+/// Marque un endpoint appelé par une MACHINE externe (webhook d'un fournisseur de paiement) : pas de jeton
+/// utilisateur, donc pas de permission, mais une signature vérifiée sur chaque requête. Seule exception admise par
+/// le test « tout endpoint exige une permission », et elle se voit dans le code.
+/// </summary>
+public sealed class WebhookSigneMetadata;
+
+public static class ExtensionsWebhook
+{
+    public static TBuilder AutoriserWebhookSigne<TBuilder>(this TBuilder builder) where TBuilder : IEndpointConventionBuilder
+        => builder.AllowAnonymous().WithMetadata(new WebhookSigneMetadata());
+}

@@ -48,6 +48,11 @@ public static class CodesPermission
 
     /// <summary>RM-504 : validation d'un remboursement au-delà du seuil (50 000 MRU par défaut). PDG seulement.</summary>
     public const string ProvisionsValiderRemboursementMajeur = "provisions.valider-remboursement-majeur";
+    public const string PaiementsLire = "paiements.lire";
+    public const string PaiementsEncaisser = "paiements.encaisser";
+
+    /// <summary>Simulateur de paiement mobile (RM-010) : n'existe que si « Paiements:Simulation:Actif » ; donnée à aucun rôle.</summary>
+    public const string PaiementsSimuler = "paiements.simuler";
     public const string ComptabiliteEcrire = "comptabilite.ecrire";
     public const string ValidationsDecider = "validations.decider";
     public const string ReglesValidationModifier = "regles-validation.modifier";

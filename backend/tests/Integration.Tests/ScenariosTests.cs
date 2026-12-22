@@ -42,6 +42,8 @@ public class ScenariosTests(FixtureSqlServer fixture)
         Assert.NotEmpty(endpoints);
         var sansPermission = endpoints
             .Where(e => e.RoutePattern.RawText != "/health")
+            // Webhooks de paiement : authentifiés par signature, pas par jeton (voir VentesPaiementsTests).
+            .Where(e => e.Metadata.GetMetadata<WebhookSigneMetadata>() is null)
             .Where(e => !e.Metadata.GetOrderedMetadata<IAuthorizeData>().Any(a => a.Policy?.StartsWith("perm:", StringComparison.Ordinal) == true))
             .Select(e => e.RoutePattern.RawText)
             .ToList();

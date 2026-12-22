@@ -49,6 +49,8 @@ public sealed class CollectionSqlServer : ICollectionFixture<FixtureSqlServer>
 
 public sealed class ApplicationTest(string chaineConnexion) : WebApplicationFactory<Program>
 {
+    public const string SecretWebhookTest = "secret-webhook-tests-uniquement";
+
     public string ChaineConnexion { get; } = chaineConnexion;
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -56,6 +58,9 @@ public sealed class ApplicationTest(string chaineConnexion) : WebApplicationFact
         builder.UseEnvironment("Testing");
         builder.UseSetting("ConnectionStrings:KdBusiness", ChaineConnexion);
         builder.UseSetting("Base:MigrerAuDemarrage", "false");
+        // Simulateur de paiement mobile (RM-010) et secret de signature des webhooks propres aux tests (pas un vrai secret).
+        builder.UseSetting("Paiements:Simulation:Actif", "true");
+        builder.UseSetting("Paiements:Simulation:SecretWebhook", SecretWebhookTest);
         builder.ConfigureLogging(l => l.SetMinimumLevel(LogLevel.Warning));
         builder.ConfigureTestServices(services =>
         {
