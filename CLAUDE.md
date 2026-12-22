@@ -69,6 +69,7 @@ qui est responsable de chaque opération**.
 | Un seul projet de tests | `dotnet test backend/tests/Integration.Tests` |
 | Nouvelle migration | `cd backend && dotnet tool restore && dotnet ef migrations add <Nom> -p src/Modules/<M>/<M>.Persistence -c <M>DbContext -o Migrations` |
 | Frontend | `cd frontend && npm ci && npm run build && npm test -- --watch=false` |
+| Essai de démarrage des images | `infrastructure/ci/verifier-demarrage.sh` (images `kd/api:ci`, `kd/worker:ci`, `kd/web:ci` construites avant) |
 | Environnement local | `cd infrastructure/docker && docker compose up -d sqlserver redis` |
 
 ## Ajouter un module (recette)

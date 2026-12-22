@@ -81,7 +81,7 @@ kd-business-suite/
 ├── mobile/                    # = futur kd-business-mobile (.NET MAUI)
 ├── infrastructure/            # = futur kd-business-infrastructure (Docker, IaC, scripts SQL de sauvegarde)
 ├── docs/                      # = futur kd-business-documentation
-└── .github/workflows/         # CI par dossier (filtres de chemins)
+└── .github/workflows/         # ci.yml (pipeline) + workflows réutilisables
 ```
 
 ### Règles de dépendance (vérifiées par tests d'architecture)
@@ -187,7 +187,9 @@ HTTPS partout, MFA, secrets dans un coffre (jamais dans le dépôt), chiffrement
 (RIB, salaires), sauvegardes testées par restauration mensuelle, environnements dev / préprod / prod.
 
 ## 6. Environnements et DevOps
-- GitHub Actions : build + tests par dossier, scan de secrets, analyse des dépendances, CodeQL.
-- Branche `master` protégée : PR obligatoire, revue, CI verte.
+- GitHub Actions ([ADR-0007](../adr/0007-pipeline-ci-cd.md)) : `ci.yml` enchaîne build et tests par dossier, scan de
+  secrets, dépendances vulnérables, essai de démarrage des images, puis publication sur GHCR depuis `master`. CodeQL à part.
+- Branche `master` à protéger : PR obligatoire et contrôle « CI verte » exigé.
+- Déploiement : `infrastructure/docker/docker-compose.deploiement.yml`, avec les images `sha-<commit>` publiées.
 - Docker Compose pour le dev local (API, Worker, SQL Server, Redis).
 - Hébergement de production : **à décider** (cloud ou serveur local à Nouakchott, voir décisions à valider).

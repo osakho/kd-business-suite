@@ -1,15 +1,33 @@
+# Les versions majeures liées à la plateforme (.NET 10 LTS, TypeScript imposé par Angular) sont montées à la main,
+# avec la plateforme elle-même : proposées seules, elles cassent la restauration (cas des PR 6 et 7).
 version: 2
 updates:
   - package-ecosystem: nuget
     directory: /backend
     schedule: { interval: weekly }
     groups:
-      dotnet: { patterns: ["*"] }
+      dotnet:
+        patterns: ["*"]
+        update-types: [minor, patch]
+    ignore:
+      - { dependency-name: "Microsoft.AspNetCore*", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "Microsoft.EntityFrameworkCore*", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "Microsoft.Extensions*", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "Microsoft.Bcl*", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "dotnet-ef", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "Serilog*", update-types: ["version-update:semver-major"] }
   - package-ecosystem: npm
     directory: /frontend
     schedule: { interval: weekly }
     groups:
       angular: { patterns: ["@angular/*", "@angular-devkit/*"] }
+    ignore:
+      - { dependency-name: "typescript", update-types: ["version-update:semver-major"] }
+  - package-ecosystem: docker
+    directories: [/backend, /frontend]
+    schedule: { interval: monthly }
+    ignore:
+      - { dependency-name: "*", update-types: ["version-update:semver-major"] }
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: monthly }

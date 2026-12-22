@@ -20,7 +20,7 @@ Chaque story a des critères d'acceptation testables et cite les règles `RM-xxx
 |---|---|---|---|---|---|
 | F-01 | Squelette backend .NET 10 (solution, SharedKernel, Host, 1 module exemple) | M | M | `dotnet build` et `dotnet test` passent en CI ; tests d'architecture actifs | livré |
 | F-02 | Docker Compose dev (SQL Server, Redis, API) | M | S | `docker compose up` puis `/health` répond 200 | livré (API lancée en local contre SQL Server du compose ; image Docker construite en CI) |
-| F-03 | CI GitHub Actions (build, tests, scan secrets, dépendances) | M | S | PR bloquée si rouge | livré (protection de branche à activer dans GitHub) |
+| F-03 | CI GitHub Actions (build, tests, scan secrets, dépendances) | M | S | PR bloquée si rouge | livré ; pipeline unique, essai de démarrage et publication des images ajoutés ([ADR-0007](../adr/0007-pipeline-ci-cd.md)) ; protection de branche à activer dans GitHub, déploiement en attente de D9 |
 | F-04 | Organisation : groupe, sociétés, sites, caisses | M | M | 2 sociétés seedées (KDM, KDB) | livré (groupe, KDM, KDB, sites, caisse ; API lecture + création de site) |
 | F-05 | Identité OIDC + JWT + MFA, permissions `ressource.action` | M | L | endpoint sans policy = test rouge ; admin ne peut pas recevoir de permission financière (RM-008) | partiel : permissions, refus par défaut, RM-008 en domaine ; OIDC à brancher sur Keycloak, persistance des rôles à faire |
 | F-06 | Isolation multi-sociétés (filtre EF + RLS) | M | M | test : utilisateur KDM ne lit aucune donnée KDB (§16 accès inter-sociétés) | livré (filtre EF + RLS + blocage d'écriture, testé) |

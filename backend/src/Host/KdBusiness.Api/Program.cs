@@ -12,10 +12,17 @@ builder.Services.AjouterSocleApi(builder.Configuration, Composition.Modules);
 
 var app = builder.Build();
 
-if (app.Configuration.GetValue<bool>("Base:MigrerAuDemarrage"))
+// « --migrer » : tâche unique de déploiement (migrer, amorcer, quitter), lancée avant de démarrer la nouvelle version.
+var migrerPuisQuitter = args.Contains("--migrer");
+if (migrerPuisQuitter || app.Configuration.GetValue<bool>("Base:MigrerAuDemarrage"))
 {
     await EnregistrementPersistence.AppliquerMigrationsAsync(app.Services);
     await Composition.AmorcerAsync(app.Services);
+}
+
+if (migrerPuisQuitter)
+{
+    return;
 }
 
 app.UtiliserSocleApi(Composition.Modules);
