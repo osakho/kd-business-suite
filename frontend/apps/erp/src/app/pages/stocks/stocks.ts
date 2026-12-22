@@ -112,10 +112,6 @@ import { SocieteService } from '../../core/societe/societe.service';
   `,
   styles: `
     tr.choisie td { background: var(--kd-bleu-doux); }
-    .sortie { color: var(--kd-erreur); }
-    .saisie { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; }
-    .saisie label { display: grid; gap: .3rem; font-size: .8rem; color: var(--kd-texte-secondaire); }
-    .saisie .large { flex: 1 1 14rem; }
   `,
 })
 export class Stocks {

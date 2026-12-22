@@ -15,6 +15,7 @@ export const MENU: EntreeMenu[] = [
   { libelle: 'menu.articles', chemin: '/articles', permission: Permissions.catalogueLire },
   { libelle: 'menu.stocks', chemin: '/stocks', permission: Permissions.stocksLire },
   { libelle: 'menu.achats', chemin: '/achats', permission: Permissions.achatsLire },
+  { libelle: 'menu.clients', chemin: '/clients', permission: Permissions.clientsLire },
   { libelle: 'menu.organisation', chemin: '/organisation', permission: Permissions.organisationLire },
   { libelle: 'menu.ventes', chemin: '/ventes', permission: Permissions.ventesCreer, aVenir: true },
   { libelle: 'menu.caisse', chemin: '/caisse', permission: Permissions.caisseCloturer, aVenir: true },

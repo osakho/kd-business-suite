@@ -1,7 +1,7 @@
 import { httpResource } from '@angular/common/http';
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Article, BonCommande, COULEUR_ETAT, Fournisseur, Solde, regrouperStock } from '../../core/api/modeles';
+import { Article, BonCommande, COULEUR_ETAT, Client, DemandeRemboursement, Fournisseur, Solde, regrouperStock } from '../../core/api/modeles';
 import { Permissions } from '../../core/auth/permissions';
 import { SessionService } from '../../core/auth/session.service';
 import { CleTraduction } from '../../core/i18n/dictionnaires';
@@ -57,12 +57,12 @@ import { SocieteService } from '../../core/societe/societe.service';
             } @empty { <p class="secondaire">{{ i18n.t('tableauBord.aucuneAlerte') }}</p> }
           </section>
         }
-        @if (bons.hasValue() && fournisseurs.hasValue()) {
+        @if (bons.hasValue() || clients.hasValue()) {
           <section class="carte">
-            <div class="entete-carte"><h2>{{ i18n.t('tableauBord.attente') }}</h2><a routerLink="/achats">{{ i18n.t('commun.toutVoir') }}</a></div>
+            <h2>{{ i18n.t('tableauBord.attente') }}</h2>
             @for (b of attente(); track b.id) {
               <div class="ligne">
-                <div class="large"><strong>{{ b.titre }}</strong><br /><span class="secondaire">{{ b.detail }}</span></div>
+                <div class="large"><a [routerLink]="b.lien">{{ b.titre }}</a><br /><span class="secondaire">{{ b.detail }}</span></div>
                 <strong class="montant">{{ b.montant }}</strong>
               </div>
             } @empty { <p class="secondaire">{{ i18n.t('tableauBord.rienAttente') }}</p> }
@@ -96,6 +96,9 @@ export class TableauBord {
   protected readonly bons = httpResource<BonCommande[]>(() => this.societe.url('achats', 'bons-commande', Permissions.achatsLire));
   protected readonly fournisseurs = httpResource<Fournisseur[]>(() => this.societe.url('achats', 'fournisseurs', Permissions.achatsLire));
 
+  protected readonly clients = httpResource<Client[]>(() => this.societe.url('ventes', 'clients', Permissions.clientsLire));
+  private readonly remboursements = httpResource<DemandeRemboursement[]>(() => this.societe.url('ventes', 'remboursements-provision?statut=EnAttente', Permissions.provisionsLire));
+
   protected readonly devise = computed(() => this.societe.active()?.deviseParDefaut ?? '');
   private readonly stock = computed(() => (this.articles.hasValue() && this.soldes.hasValue() ? regrouperStock(this.articles.value(), this.soldes.value()) : []));
   protected readonly valeurStock = computed(() => this.stock().reduce((t, l) => t + l.valeur, 0));
@@ -106,11 +109,19 @@ export class TableauBord {
   protected readonly attente = computed(() => {
     const bons = this.bons.hasValue() ? this.bons.value() : [];
     const fournisseurs = this.fournisseurs.hasValue() ? this.fournisseurs.value() : [];
+    const clients = this.clients.hasValue() ? this.clients.value() : [];
+    const remboursements = this.remboursements.hasValue() ? this.remboursements.value() : [];
     return [
-      ...bons.filter((b) => b.statut === 'EnAttenteValidation').map((b) => ({
-        id: b.id, titre: b.numero, detail: fournisseurs.find((x) => x.id === b.fournisseurId)?.raisonSociale ?? '', montant: this.f.montant(b.total, b.devise),
+      ...remboursements.map((r) => ({
+        id: r.id, lien: '/clients', titre: clients.find((c) => c.id === r.clientId)?.nom ?? '', detail: `${this.i18n.t('prov.Remboursement')} · ${r.motif}`, montant: this.f.montant(r.montant, r.devise),
       })),
-      ...fournisseurs.filter((x) => x.statut === 'EnAttenteValidation').map((x) => ({ id: x.id, titre: x.raisonSociale, detail: this.i18n.t('achats.fournisseur'), montant: '' })),
+      ...clients.filter((c) => c.plafondPropose !== null).map((c) => ({
+        id: c.id, lien: '/clients', titre: c.nom, detail: this.i18n.t('clients.plafond'), montant: this.f.montant(c.plafondPropose!, c.devise),
+      })),
+      ...bons.filter((b) => b.statut === 'EnAttenteValidation').map((b) => ({
+        id: b.id, lien: '/achats', titre: b.numero, detail: fournisseurs.find((x) => x.id === b.fournisseurId)?.raisonSociale ?? '', montant: this.f.montant(b.total, b.devise),
+      })),
+      ...fournisseurs.filter((x) => x.statut === 'EnAttenteValidation').map((x) => ({ id: x.id, lien: '/achats', titre: x.raisonSociale, detail: this.i18n.t('achats.fournisseur'), montant: '' })),
     ];
   });
 

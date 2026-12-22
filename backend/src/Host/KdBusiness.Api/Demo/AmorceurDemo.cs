@@ -7,6 +7,8 @@ using KdBusiness.Organization.Application;
 using KdBusiness.Organization.Domain;
 using KdBusiness.Procurement.Application;
 using KdBusiness.Procurement.Domain;
+using KdBusiness.Sales.Application;
+using KdBusiness.Sales.Domain;
 using KdBusiness.SharedKernel;
 
 namespace KdBusiness.Api.Demo;
@@ -14,7 +16,7 @@ namespace KdBusiness.Api.Demo;
 /// <summary>
 /// Données FICTIVES de démonstration. Elles passent par les mêmes cas d'utilisation que l'API, avec une personne
 /// différente à chaque étape : audit (RM-001), registre de stock (RM-101) et séparation des tâches (RM-007) s'appliquent.
-/// Ne fait rien si KD MARKET a déjà des articles.
+/// Chaque lot ne s'ajoute que s'il manque : une base de démonstration plus ancienne reçoit les nouveautés sans être effacée.
 /// </summary>
 public static class AmorceurDemo
 {
@@ -43,6 +45,12 @@ public static class AmorceurDemo
     ];
 
     public static async Task AmorcerAsync(IServiceProvider services, CancellationToken ct = default)
+    {
+        await AmorcerMarchandisesAsync(services, ct);
+        await AmorcerClientsAsync(services, ct);
+    }
+
+    private static async Task AmorcerMarchandisesAsync(IServiceProvider services, CancellationToken ct)
     {
         if ((await Agir<ServiceCatalogue, IReadOnlyList<ArticleDto>>(services, "MAG", "Lecture", s => s.ListerArticlesAsync(Kdm, null, ct))).Count > 0)
         {
@@ -134,6 +142,50 @@ public static class AmorceurDemo
                 s => s.CreerBonCommandeAsync(new CreerBonCommandeCommande(Kdm, fournisseur, depot, lignes), ct));
             return valide ? await Agir<ServiceAchats, BonCommandeDto>(services, "PDG", "Commande approuvée (démo)", s => s.ValiderBonCommandeAsync(Kdm, bc.Id, ct)) : bc;
         }
+    }
+
+    /// <summary>Quatre situations : crédit en règle avec hausse à valider, client bloqué, petit remboursement, remboursement réservé au PDG.</summary>
+    private static async Task AmorcerClientsAsync(IServiceProvider services, CancellationToken ct)
+    {
+        if ((await Agir<ServiceClients, IReadOnlyList<ClientDto>>(services, "VTE", "Lecture", s => s.ListerAsync(Kdm, null, ct))).Count > 0)
+        {
+            return;
+        }
+
+        var btp = await CreerAsync("BTP-001", "Ould Ahmed BTP (démo)", TypeClient.Pro, 150_000m);
+        await DeposerAsync(btp, 20_000m, "RP-DEMO-001");
+        await DeposerAsync(btp, 30_000m, "RP-DEMO-002");
+        await DeposerAsync(btp, 50_000m, "RP-DEMO-003");
+        await Agir<ServiceProvisions, MouvementProvisionDto>(services, "VTE", "Achat ciment et fer", s => s.ConsommerAsync(Kdm, btp, 65_000m, "FA-DEMO-001", ct));
+        await Agir<ServiceClients, ClientDto>(services, "VTE", "Nouveau chantier à Nouadhibou", s => s.ModifierPlafondAsync(Kdm, btp, 210_000m, ct));
+
+        var revendeur = await CreerAsync("REV-001", "Quincaillerie du Ksar (démo)", TypeClient.Revendeur, 80_000m);
+        await Agir<ServiceClients, ClientDto>(services, "FIN", "Échéance dépassée de 45 jours", s => s.BloquerAsync(Kdm, revendeur, ct));
+
+        var particulier = await CreerAsync("PAR-001", "Client particulier (démo)", TypeClient.Particulier, 0m);
+        await DeposerAsync(particulier, 12_000m, "RP-DEMO-004");
+        await RembourserAsync(particulier, 5_000m, "Travaux annulés");
+
+        var promoteur = await CreerAsync("PRO-001", "Sahel Promotion (démo)", TypeClient.Pro, 100_000m);
+        await DeposerAsync(promoteur, 90_000m, "RP-DEMO-005");
+        await RembourserAsync(promoteur, 60_000m, "Projet reporté");
+
+        async Task<Guid> CreerAsync(string code, string nom, TypeClient type, decimal plafond)
+        {
+            var client = await Agir<ServiceClients, ClientDto>(services, "VTE", "Nouveau client (démo)", s => s.CreerAsync(new CreerClientCommande(Kdm, code, nom, type, null, plafond), ct));
+            if (plafond > 0m)
+            {
+                await Agir<ServiceClients, ClientDto>(services, "FIN", "Dossier de crédit vérifié (démo)", s => s.ValiderPlafondAsync(Kdm, client.Id, ct));
+            }
+
+            return client.Id;
+        }
+
+        Task DeposerAsync(Guid client, decimal montant, string recu)
+            => Agir<ServiceProvisions, MouvementProvisionDto>(services, "CAIS", "Versement d'avance", s => s.DeposerAsync(Kdm, client, montant, recu, ct));
+
+        Task RembourserAsync(Guid client, decimal montant, string motif)
+            => Agir<ServiceProvisions, DemandeRemboursementDto>(services, "VTE", motif, s => s.DemanderRemboursementAsync(Kdm, client, montant, ct));
     }
 
     /// <summary>Exécute un cas d'utilisation au nom d'un profil, dans sa propre portée (comme une requête HTTP).</summary>

@@ -24,6 +24,8 @@ export const PROFILS_DEMO: Utilisateur[] = [
     permissions: [
       'organisation.lire', 'parametres.lire', 'audit.lire', 'ventes.lire', 'catalogue.lire', 'stocks.lire', 'achats.lire',
       'commandes.valider', 'fournisseurs.valider', 'validations.decider', 'tableau-bord-pdg.lire',
+      'clients.lire', 'clients.valider-plafond', 'credit.debloquer', 'provisions.lire', 'provisions.valider-remboursement',
+      'provisions.valider-remboursement-majeur',
     ],
   },
   {
@@ -34,6 +36,17 @@ export const PROFILS_DEMO: Utilisateur[] = [
     permissions: [
       'organisation.lire', 'parametres.lire', 'audit.lire', 'ventes.lire', 'catalogue.lire', 'stocks.lire', 'achats.lire',
       'fournisseurs.valider', 'caisse.cloturer', 'validations.decider',
+      'clients.lire', 'clients.gerer', 'clients.valider-plafond', 'provisions.lire', 'provisions.valider-remboursement',
+    ],
+  },
+  {
+    id: '00000000-0000-0000-0000-0000000000f2',
+    nom: 'Responsable des ventes',
+    role: 'VTE',
+    societes: [KDM],
+    permissions: [
+      'organisation.lire', 'catalogue.lire', 'stocks.lire', 'ventes.lire', 'ventes.creer',
+      'clients.lire', 'clients.gerer', 'provisions.lire', 'provisions.deposer', 'provisions.demander-remboursement',
     ],
   },
   {
@@ -55,7 +68,7 @@ export const PROFILS_DEMO: Utilisateur[] = [
     nom: 'Caissier KD MARKET',
     role: 'CAIS',
     societes: [KDM],
-    permissions: ['organisation.lire', 'catalogue.lire', 'ventes.creer', 'ventes.lire', 'caisse.cloturer'],
+    permissions: ['organisation.lire', 'catalogue.lire', 'ventes.creer', 'ventes.lire', 'caisse.cloturer', 'clients.lire', 'provisions.lire', 'provisions.deposer'],
   },
   {
     id: '00000000-0000-0000-0000-0000000000e1',

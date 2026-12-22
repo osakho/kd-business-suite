@@ -18,6 +18,7 @@ public sealed record ProfilDemo(string Role, Guid UtilisateurId, IReadOnlyCollec
     [
         new("PDG", new("00000000-0000-0000-0000-0000000000d1"), [Kdm, Kdb]),
         new("FIN", new("00000000-0000-0000-0000-0000000000f1"), [Kdm, Kdb]),
+        new("VTE", new("00000000-0000-0000-0000-0000000000f2"), [Kdm]),
         new("ACH", new("00000000-0000-0000-0000-0000000000a1"), [Kdm]),
         new("MAG", new("00000000-0000-0000-0000-0000000000b1"), [Kdm, Kdb]),
         new("CAIS", new("00000000-0000-0000-0000-0000000000c1"), [Kdm]),

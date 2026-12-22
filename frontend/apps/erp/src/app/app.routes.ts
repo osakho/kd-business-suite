@@ -36,6 +36,11 @@ export const routes: Routes = [
         canActivate: [exigerPermission(Permissions.achatsLire)],
         loadComponent: () => import('./pages/achats/achats').then((m) => m.Achats),
       },
+      {
+        path: 'clients',
+        canActivate: [exigerPermission(Permissions.clientsLire)],
+        loadComponent: () => import('./pages/clients/clients').then((m) => m.Clients),
+      },
       { path: 'interdit', loadComponent: () => import('./pages/interdit/interdit').then((m) => m.Interdit) },
       { path: '**', redirectTo: 'tableau-bord' },
     ],
