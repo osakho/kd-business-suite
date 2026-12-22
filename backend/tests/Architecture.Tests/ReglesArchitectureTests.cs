@@ -10,7 +10,7 @@ namespace Architecture.Tests;
 public class ReglesArchitectureTests
 {
     private static readonly string[] FrameworksInterditsDansDomain = ["Microsoft.EntityFrameworkCore", "Microsoft.AspNetCore", "Microsoft.Data.SqlClient", "System.Data"];
-    private static readonly string[] Modules = ["Organization", "Configuration", "Identity", "Approvals", "Catalog", "Inventory", "Procurement"];
+    private static readonly string[] Modules = ["Organization", "Configuration", "Identity", "Approvals", "Catalog", "Inventory", "Procurement", "Sales"];
 
     private static IEnumerable<Assembly> AssembliesSolution()
     {
@@ -45,6 +45,8 @@ public class ReglesArchitectureTests
         Assert.Contains("Inventory.Domain", noms);
         Assert.Contains("Inventory.Persistence", noms);
         Assert.Contains("Procurement.Domain", noms);
+        Assert.Contains("Sales.Domain", noms);
+        Assert.Contains("Sales.Persistence", noms);
         Assert.Contains("KdBusiness.SharedKernel", noms);
     }
 
@@ -119,6 +121,7 @@ public class ReglesArchitectureTests
             .Where(t => t.Namespace?.EndsWith(".Domain", StringComparison.Ordinal) == true && t.Name.StartsWith("Solde", StringComparison.Ordinal) && t.IsClass)
             .ToList();
         Assert.Contains(soldes, t => t.Name == "SoldeStock");
+        Assert.Contains(soldes, t => t.Name == "SoldeProvision");
         var fautifs = soldes.SelectMany(t => t.GetProperties().Where(p => p.SetMethod is { IsPublic: true })).Select(p => $"{p.DeclaringType!.Name}.{p.Name}").ToList();
         Assert.True(fautifs.Count == 0, "Setter public interdit sur un solde : " + string.Join(", ", fautifs));
     }

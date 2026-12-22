@@ -43,6 +43,8 @@ public static class ParametresParDefaut
     public const string CleValorisationStock = "stock.valorisation";
     public const string CleStockNegatifAutorise = "stock.negatif.autorise";
     public const string CleToleranceRapprochementPrix = "achats.rapprochement.tolerance.prix";
+    public const string CleSeuilPdgRemboursementProvision = "provisions.remboursement.seuil.pdg";
+    public const string CleValiditeDerogationCreditHeures = "credit.derogation.validite.heures";
 
     public static IReadOnlyDictionary<string, (string Valeur, string Description)> Tous { get; } = new Dictionary<string, (string, string)>
     {
@@ -54,6 +56,8 @@ public static class ParametresParDefaut
         [CleValorisationStock] = ("CMP", "D7 : coût moyen pondéré"),
         [CleStockNegatifAutorise] = ("false", "RM-106 : stock négatif interdit (true = autorisé pour la société, audité)"),
         [CleToleranceRapprochementPrix] = ("0", "RM-202 : écart de prix toléré (%) entre facture fournisseur et bon de commande"),
+        [CleSeuilPdgRemboursementProvision] = ("50000", "RM-504 : au-delà de ce montant, seul le PDG valide un remboursement de provision"),
+        [CleValiditeDerogationCreditHeures] = ("24", "RM-501 : validité (heures) d'une dérogation de crédit accordée par le PDG (à valider, D15)"),
     };
 }
 

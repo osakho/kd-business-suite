@@ -132,6 +132,15 @@ erDiagram
 
 Exemple RM-502 dans `MouvementProvision` : +20 000, +30 000, +50 000, −65 000 → `SoldeProvision` = 35 000 MRU.
 
+Implémentation lot 3 (phase 3) : `sales.Client` porte en plus `PlafondPropose` / `PlafondProposeParId` (une hausse de
+plafond n'est en vigueur qu'après validation par une autre personne ; une baisse est immédiate), `MotifBlocage`,
+`BloqueParId`. `sales.DerogationCredit` (Montant, Statut `EnAttente`/`Accordee`/`Refusee`/`Utilisee`, `ExpireLeUtc`,
+`UtiliseePar`) porte la validation exceptionnelle PDG de RM-501. `sales.MouvementProvision` a une colonne `SoldeApres`,
+un `CHECK` qui lie le signe au type et un index unique `(SocieteId, DocumentType, DocumentReference)` sur les
+consommations et remboursements (une vente ne consomme qu'une fois). `sales.DemandeRemboursementProvision`
+(Montant, `ExigePdg` figé à la demande, Statut, `MouvementId`) trace RM-504. `sales.EcheanceCredit` viendra avec les
+ventes à crédit (V-09). RLS sur les 5 tables, trigger ajout seul sur `MouvementProvision`.
+
 ## 6. Trésorerie, clôtures et comptabilité
 
 | Table | Colonnes clés |

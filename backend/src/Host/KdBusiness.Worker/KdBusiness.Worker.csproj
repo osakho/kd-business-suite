@@ -14,5 +14,6 @@
     <ProjectReference Include="..\..\Modules\Catalog\Catalog.Api\Catalog.Api.csproj" />
     <ProjectReference Include="..\..\Modules\Inventory\Inventory.Api\Inventory.Api.csproj" />
     <ProjectReference Include="..\..\Modules\Procurement\Procurement.Api\Procurement.Api.csproj" />
+    <ProjectReference Include="..\..\Modules\Sales\Sales.Api\Sales.Api.csproj" />
   </ItemGroup>
 </Project>
