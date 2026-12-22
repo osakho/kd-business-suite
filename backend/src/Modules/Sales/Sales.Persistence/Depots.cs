@@ -29,7 +29,24 @@ internal sealed class DepotVentes(SalesDbContext db) : IDepotVentes
     public async Task<IReadOnlyList<DerogationCredit>> DerogationsActivesAsync(Guid societeId, Guid clientId, CancellationToken ct)
         => await db.Derogations.Where(d => d.SocieteId == societeId && d.ClientId == clientId && d.Statut == StatutDerogation.Accordee).ToListAsync(ct);
 
-    public Task<decimal> EncoursCreditAsync(Guid societeId, Guid clientId, CancellationToken ct) => Task.FromResult(0m);
+    public async Task<decimal> EncoursCreditAsync(Guid societeId, Guid clientId, CancellationToken ct)
+        => await db.EcheancesCredit.Where(e => e.SocieteId == societeId && e.ClientId == clientId && e.Statut == StatutEcheance.Ouverte)
+            .SumAsync(e => e.Montant - e.MontantRegle, ct);
+
+    public Task<Vente?> TrouverVenteAsync(Guid societeId, Guid id, CancellationToken ct)
+        => db.Ventes.Include(v => v.Lignes).Include(v => v.Reglements).AsSplitQuery().FirstOrDefaultAsync(v => v.SocieteId == societeId && v.Id == id, ct);
+
+    public async Task<IReadOnlyList<Vente>> ListerVentesAsync(Guid societeId, DateTime depuisUtc, StatutVente? statut, CancellationToken ct)
+        => await db.Ventes.AsNoTracking().Include(v => v.Lignes).Include(v => v.Reglements).AsSplitQuery()
+            .Where(v => v.SocieteId == societeId && v.CreeLeUtc >= depuisUtc && (statut == null || v.Statut == statut))
+            .OrderByDescending(v => v.CreeLeUtc).Take(200).ToListAsync(ct);
+
+    public Task<bool> EncaissementDejaUtiliseAsync(Guid encaissementId, CancellationToken ct)
+        => db.Set<ReglementVente>().AnyAsync(r => r.EncaissementId == encaissementId, ct);
+
+    public void Ajouter(Vente vente) => db.Ventes.Add(vente);
+
+    public void Ajouter(EcheanceCredit echeance) => db.EcheancesCredit.Add(echeance);
 
     public Task<SoldeProvision?> TrouverSoldeAsync(Guid societeId, Guid clientId, CancellationToken ct)
         => db.SoldesProvision.FirstOrDefaultAsync(s => s.SocieteId == societeId && s.ClientId == clientId, ct);
@@ -71,6 +88,22 @@ internal sealed class DepotVentes(SalesDbContext db) : IDepotVentes
 
     public void Ajouter(Client client) => db.Clients.Add(client);
 
+    public async Task<IReadOnlyList<DerogationCredit>> ListerDerogationsAsync(Guid societeId, StatutDerogation? statut, Guid? clientId, CancellationToken ct)
+    {
+        var requete = db.Derogations.AsNoTracking().Where(d => d.SocieteId == societeId);
+        if (statut is { } s)
+        {
+            requete = requete.Where(d => d.Statut == s);
+        }
+
+        if (clientId is { } c)
+        {
+            requete = requete.Where(d => d.ClientId == c);
+        }
+
+        return await requete.OrderByDescending(d => d.DemandeLeUtc).Take(500).ToListAsync(ct);
+    }
+
     public void Ajouter(DerogationCredit derogation) => db.Derogations.Add(derogation);
 
     public void Ajouter(SoldeProvision solde) => db.SoldesProvision.Add(solde);
@@ -91,7 +124,8 @@ internal sealed class DepotVentes(SalesDbContext db) : IDepotVentes
             throw new ConflitConcurrenceException("La ligne a été modifiée par une autre opération.", ex);
         }
         catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 2627 or 2601 } sql
-            && (sql.Message.Contains("SoldeProvision", StringComparison.Ordinal) || sql.Message.Contains("UX_MouvementProvision_Document", StringComparison.Ordinal)))
+            && (sql.Message.Contains("SoldeProvision", StringComparison.Ordinal) || sql.Message.Contains("UX_MouvementProvision_Document", StringComparison.Ordinal)
+                || sql.Message.Contains("UX_ReglementVente_Encaissement", StringComparison.Ordinal)))
         {
             // Deux premiers dépôts simultanés créent le même solde, ou deux consommations de la même vente : on relit et on réessaie.
             throw new ConflitConcurrenceException("Une autre opération a écrit la même ligne.", ex);

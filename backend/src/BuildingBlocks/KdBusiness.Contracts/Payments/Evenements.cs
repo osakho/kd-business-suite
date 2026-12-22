@@ -20,6 +20,9 @@ public sealed record EncaissementConfirmeIntegration(
 public interface ILectureEncaissements
 {
     Task<EncaissementResume?> TrouverAsync(Guid societeId, Guid encaissementId, CancellationToken ct);
+
+    /// <summary>Encaissements rattachés à un document (ex. le numéro d'une vente), quel que soit leur statut.</summary>
+    Task<IReadOnlyList<EncaissementResume>> DuDocumentAsync(Guid societeId, string documentType, string documentReference, CancellationToken ct);
 }
 
 public sealed record EncaissementResume(Guid Id, string Numero, string Moyen, decimal Montant, string Devise, string Statut, string? DocumentType, string? DocumentReference);

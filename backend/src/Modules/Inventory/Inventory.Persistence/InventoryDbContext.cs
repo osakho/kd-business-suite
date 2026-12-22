@@ -40,9 +40,9 @@ public sealed class InventoryDbContext(DbContextOptions<InventoryDbContext> opti
             // ADR-0003 : index de lecture du registre.
             e.HasIndex(x => new { x.SocieteId, x.ArticleId, x.SiteId, x.DateUtc });
             // Une seule contrepassation par mouvement, garantie par la base même sous concurrence.
-            // Un document source (réception) ne produit qu'une entrée par article et par site, même si l'outbox rejoue l'événement.
+            // Un document source (réception, vente) ne produit qu'un mouvement par article et par site, même rejoué.
             e.HasIndex(x => new { x.DocumentType, x.DocumentReference, x.ArticleId, x.SiteId }).IsUnique()
-                .HasFilter("[DocumentType] = 'Reception'").HasDatabaseName("UX_MouvementStock_Source");
+                .HasFilter("[DocumentType] IN ('Reception','Vente')").HasDatabaseName("UX_MouvementStock_Source");
             e.HasIndex(x => x.MouvementLieId).IsUnique().HasFilter("[Type] = 'Contrepassation'").HasDatabaseName("UX_MouvementStock_Contrepassation");
         });
 

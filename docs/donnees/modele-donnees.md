@@ -147,6 +147,14 @@ Implémentation lot 4 (phase 3) : `payments.Encaissement` (Numero `KDM-ENC-…`,
 d'idempotence HTTP est dans `config.RequeteIdempotente` (F-08), pas dans la table. `payments.NotificationPasserelle`
 est en ajout seul (trigger) ; l'unicité `(Fournisseur, IdNotification)` ne porte que sur les signatures valides.
 
+Implémentation lot 5 (phase 3) : `sales.Vente` sans `SessionCaisseId` ni `Canal` tant que les sessions de caisse
+n'existent pas (phase 4) ; `RemisePourcent`, `MontantBrutHT`, `RemiseExigePdg` (figé à la création), `RemiseValideeParId`,
+`FinaliseeParId`, `MotifAnnulation`, `CHECK` sur la cohérence des totaux. `sales.LigneVente` porte `PrixUnitaire` (par
+unité de base, lu au catalogue), `TauxTaxe`, montants arrondis par ligne et `CoutUnitaire` figé à la sortie de stock.
+`sales.ReglementVente` (Moyen, Montant, EncaissementId unique) : espèces et mobile exigent un encaissement confirmé,
+provision et crédit n'en ont pas (`CHECK`). `sales.EcheanceCredit` (échéance D2), `Client.NombreVentesCredit` sérialise
+les ventes à crédit concurrentes. Côté stock, `UX_MouvementStock_Source` couvre aussi `DocumentType = 'Vente'`.
+
 ## 6. Trésorerie, clôtures et comptabilité
 
 | Table | Colonnes clés |

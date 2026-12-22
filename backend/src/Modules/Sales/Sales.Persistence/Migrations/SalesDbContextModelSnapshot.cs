@@ -185,6 +185,9 @@ namespace KdBusiness.Sales.Persistence.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
+                    b.Property<int>("NombreVentesCredit")
+                        .HasColumnType("int");
+
                     b.Property<decimal>("PlafondCredit")
                         .HasPrecision(19, 2)
                         .HasColumnType("decimal(19,2)");
@@ -376,6 +379,120 @@ namespace KdBusiness.Sales.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("KdBusiness.Sales.Domain.EcheanceCredit", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ClientId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateOnly>("Echeance")
+                        .HasColumnType("date");
+
+                    b.Property<decimal>("Montant")
+                        .HasPrecision(19, 2)
+                        .HasColumnType("decimal(19,2)");
+
+                    b.Property<decimal>("MontantRegle")
+                        .HasPrecision(19, 2)
+                        .HasColumnType("decimal(19,2)");
+
+                    b.Property<Guid>("SocieteId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Statut")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<Guid>("VenteId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClientId");
+
+                    b.HasIndex("VenteId")
+                        .IsUnique();
+
+                    b.HasIndex("SocieteId", "ClientId", "Statut");
+
+                    b.ToTable("EcheanceCredit", "sales", t =>
+                        {
+                            t.HasCheckConstraint("CK_EcheanceCredit_Montants", "[Montant] > 0 AND [MontantRegle] >= 0 AND [MontantRegle] <= [Montant]");
+
+                            t.HasCheckConstraint("CK_EcheanceCredit_Statut", "[Statut] IN ('Ouverte','Reglee')");
+                        });
+                });
+
+            modelBuilder.Entity("KdBusiness.Sales.Domain.LigneVente", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ArticleId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("CoutUnitaire")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("decimal(19,4)");
+
+                    b.Property<string>("Designation")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<decimal>("MontantBrutHT")
+                        .HasPrecision(19, 2)
+                        .HasColumnType("decimal(19,2)");
+
+                    b.Property<decimal>("MontantHT")
+                        .HasPrecision(19, 2)
+                        .HasColumnType("decimal(19,2)");
+
+                    b.Property<decimal>("PrixUnitaire")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("decimal(19,4)");
+
+                    b.Property<decimal>("Quantite")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<decimal>("QuantiteBase")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<decimal>("Remise")
+                        .HasPrecision(19, 2)
+                        .HasColumnType("decimal(19,2)");
+
+                    b.Property<decimal>("TauxTaxe")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<decimal>("Taxe")
+                        .HasPrecision(19, 2)
+                        .HasColumnType("decimal(19,2)");
+
+                    b.Property<string>("Unite")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<Guid>("VenteId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("VenteId");
+
+                    b.ToTable("LigneVente", "sales", t =>
+                        {
+                            t.HasCheckConstraint("CK_LigneVente_Quantite", "[Quantite] > 0 AND [QuantiteBase] > 0");
+                        });
+                });
+
             modelBuilder.Entity("KdBusiness.Sales.Domain.MouvementProvision", b =>
                 {
                     b.Property<Guid>("Id")
@@ -451,6 +568,45 @@ namespace KdBusiness.Sales.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("KdBusiness.Sales.Domain.ReglementVente", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("EncaissementId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("Montant")
+                        .HasPrecision(19, 2)
+                        .HasColumnType("decimal(19,2)");
+
+                    b.Property<string>("Moyen")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<Guid>("VenteId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EncaissementId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_ReglementVente_Encaissement")
+                        .HasFilter("[EncaissementId] IS NOT NULL");
+
+                    b.HasIndex("VenteId");
+
+                    b.ToTable("ReglementVente", "sales", t =>
+                        {
+                            t.HasCheckConstraint("CK_ReglementVente_Encaissement", "([Moyen] IN ('Provision','Credit') AND [EncaissementId] IS NULL) OR ([Moyen] NOT IN ('Provision','Credit') AND [EncaissementId] IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_ReglementVente_Montant", "[Montant] > 0");
+
+                            t.HasCheckConstraint("CK_ReglementVente_Moyen", "[Moyen] IN ('Especes','Bankily','Masrvi','Seddad','BIMBANK','Provision','Credit')");
+                        });
+                });
+
             modelBuilder.Entity("KdBusiness.Sales.Domain.SoldeProvision", b =>
                 {
                     b.Property<Guid>("SocieteId")
@@ -487,6 +643,113 @@ namespace KdBusiness.Sales.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("KdBusiness.Sales.Domain.Vente", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("ClientId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreeLeUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("Devise")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("nchar(3)")
+                        .IsFixedLength();
+
+                    b.Property<Guid?>("FinaliseeParId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("MontantBrutHT")
+                        .HasPrecision(19, 2)
+                        .HasColumnType("decimal(19,2)");
+
+                    b.Property<string>("MotifAnnulation")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Numero")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<bool>("RemiseExigePdg")
+                        .HasColumnType("bit");
+
+                    b.Property<decimal>("RemisePourcent")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<decimal>("RemiseTotale")
+                        .HasPrecision(19, 2)
+                        .HasColumnType("decimal(19,2)");
+
+                    b.Property<Guid?>("RemiseValideeParId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("SiteId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("SocieteId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Statut")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<decimal>("TotalHT")
+                        .HasPrecision(19, 2)
+                        .HasColumnType("decimal(19,2)");
+
+                    b.Property<decimal>("TotalTTC")
+                        .HasPrecision(19, 2)
+                        .HasColumnType("decimal(19,2)");
+
+                    b.Property<decimal>("TotalTaxe")
+                        .HasPrecision(19, 2)
+                        .HasColumnType("decimal(19,2)");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<DateTime?>("ValideeLeUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid>("VendeurId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte[]>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClientId");
+
+                    b.HasIndex("SocieteId", "CreeLeUtc");
+
+                    b.HasIndex("SocieteId", "Numero")
+                        .IsUnique();
+
+                    b.ToTable("Vente", "sales", t =>
+                        {
+                            t.HasCheckConstraint("CK_Vente_Remise", "[RemiseValideeParId] IS NULL OR [RemiseValideeParId] <> [VendeurId]");
+
+                            t.HasCheckConstraint("CK_Vente_Statut", "[Statut] IN ('Brouillon','EnAttenteValidation','Validee','Annulee')");
+
+                            t.HasCheckConstraint("CK_Vente_Totaux", "[TotalTTC] = [TotalHT] + [TotalTaxe] AND [TotalHT] = [MontantBrutHT] - [RemiseTotale] AND [RemiseTotale] >= 0");
+
+                            t.HasCheckConstraint("CK_Vente_Type", "[Type] IN ('Detail','Gros')");
+                        });
+                });
+
             modelBuilder.Entity("KdBusiness.Sales.Domain.DemandeRemboursementProvision", b =>
                 {
                     b.HasOne("KdBusiness.Sales.Domain.Client", null)
@@ -505,11 +768,44 @@ namespace KdBusiness.Sales.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("KdBusiness.Sales.Domain.EcheanceCredit", b =>
+                {
+                    b.HasOne("KdBusiness.Sales.Domain.Client", null)
+                        .WithMany()
+                        .HasForeignKey("ClientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("KdBusiness.Sales.Domain.Vente", null)
+                        .WithMany()
+                        .HasForeignKey("VenteId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("KdBusiness.Sales.Domain.LigneVente", b =>
+                {
+                    b.HasOne("KdBusiness.Sales.Domain.Vente", null)
+                        .WithMany("Lignes")
+                        .HasForeignKey("VenteId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("KdBusiness.Sales.Domain.MouvementProvision", b =>
                 {
                     b.HasOne("KdBusiness.Sales.Domain.Client", null)
                         .WithMany()
                         .HasForeignKey("ClientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("KdBusiness.Sales.Domain.ReglementVente", b =>
+                {
+                    b.HasOne("KdBusiness.Sales.Domain.Vente", null)
+                        .WithMany("Reglements")
+                        .HasForeignKey("VenteId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
@@ -521,6 +817,21 @@ namespace KdBusiness.Sales.Persistence.Migrations
                         .HasForeignKey("ClientId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("KdBusiness.Sales.Domain.Vente", b =>
+                {
+                    b.HasOne("KdBusiness.Sales.Domain.Client", null)
+                        .WithMany()
+                        .HasForeignKey("ClientId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("KdBusiness.Sales.Domain.Vente", b =>
+                {
+                    b.Navigation("Lignes");
+
+                    b.Navigation("Reglements");
                 });
 #pragma warning restore 612, 618
         }

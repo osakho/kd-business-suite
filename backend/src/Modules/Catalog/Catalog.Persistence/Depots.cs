@@ -68,4 +68,15 @@ internal sealed class LectureArticles(CatalogDbContext db) : ILectureArticles
         conversions[a.UniteBase] = 1m;
         return new ArticleResume(a.Id, a.SocieteId, a.Sku, a.Designation, a.UniteBase, a.Statut == StatutArticle.Actif, a.SeuilAlerte, a.SeuilCritique, conversions);
     }
+
+    public async Task<PrixVente?> PrixAsync(Guid societeId, Guid articleId, string typePrix, DateTime instantUtc, CancellationToken ct)
+    {
+        if (!Enum.TryParse<TypePrix>(typePrix, out var type))
+        {
+            return null;
+        }
+
+        var a = await db.Articles.AsNoTracking().Include(x => x.Prix).FirstOrDefaultAsync(x => x.SocieteId == societeId && x.Id == articleId, ct);
+        return a?.PrixA(type, instantUtc) is { } p ? new PrixVente(p.Valeur, p.Devise, a.TauxTaxe) : null;
+    }
 }

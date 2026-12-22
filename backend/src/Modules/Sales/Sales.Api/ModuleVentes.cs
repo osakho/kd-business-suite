@@ -24,6 +24,7 @@ public sealed class ModuleVentes : IModule
         services.AjouterPersistenceVentes(configuration);
         services.AddScoped<ServiceClients>();
         services.AddScoped<ServiceProvisions>();
+        services.AddScoped<ServiceCaisse>();
     }
 
     public void MapperEndpoints(IEndpointRouteBuilder endpoints)
@@ -72,6 +73,10 @@ public sealed class ModuleVentes : IModule
             .ExigerPermission(CodesPermission.ClientsGerer)
             .ExigerIdempotence();
 
+        societe.MapGet("/derogations", async (Guid societeId, StatutDerogation? statut, Guid? clientId, ServiceClients s, CancellationToken ct)
+                => (await s.ListerDerogationsAsync(societeId, statut, clientId, ct)).VersHttp(Results.Ok))
+            .ExigerPermission(CodesPermission.ClientsLire);
+
         societe.MapPost("/derogations/{id:guid}/decision", async (Guid societeId, Guid id, DecisionRequete r, ServiceClients s, CancellationToken ct)
                 => (await s.DeciderDerogationAsync(societeId, id, r.Accorder, ct)).VersHttp(Results.Ok))
             .ExigerPermission(CodesPermission.CreditDebloquer)
@@ -107,6 +112,38 @@ public sealed class ModuleVentes : IModule
             .ExigerPermission(CodesPermission.ProvisionsValiderRemboursement)
             .ExigerIdempotence();
 
+        // --- Caisse (V-09, RM-301, RM-302) ---
+        societe.MapGet("/ventes", async (Guid societeId, StatutVente? statut, ServiceCaisse s, CancellationToken ct)
+                => (await s.ListerAsync(societeId, statut, ct)).VersHttp(Results.Ok))
+            .ExigerPermission(CodesPermission.VentesLire);
+
+        societe.MapPost("/ventes/{id:guid}/annulation", async (Guid societeId, Guid id, ServiceCaisse s, CancellationToken ct)
+                => (await s.AnnulerAsync(societeId, id, ct)).VersHttp(Results.Ok))
+            .ExigerPermission(CodesPermission.VentesCreer)
+            .ExigerIdempotence();
+
+        societe.MapGet("/ventes/{id:guid}", async (Guid societeId, Guid id, ServiceCaisse s, CancellationToken ct) => (await s.TrouverAsync(societeId, id, ct)).VersHttp(Results.Ok))
+            .ExigerPermission(CodesPermission.VentesLire);
+
+        societe.MapPost("/ventes", async (Guid societeId, CreerVenteRequete r, ServiceCaisse s, CancellationToken ct)
+                => (await s.CreerAsync(new CreerVenteCommande(societeId, r.SiteId, r.ClientId, r.Type, r.Lignes, r.RemisePourcent), ct))
+                    .VersHttp(v => Results.Created($"/api/v1/ventes/societes/{societeId}/ventes/{v.Id}", v)))
+            .ExigerPermission(CodesPermission.VentesCreer)
+            .ExigerIdempotence();
+
+        societe.MapPost("/ventes/{id:guid}/remise/validation", async (Guid societeId, Guid id, ServiceCaisse s, CancellationToken ct)
+                => (await s.ValiderRemiseAsync(societeId, id, ct)).VersHttp(Results.Ok))
+            .ExigerPermission(CodesPermission.RemisesValider)
+            .ExigerIdempotence();
+
+        societe.MapPost("/ventes/{id:guid}/finalisation", async (Guid societeId, Guid id, FinaliserRequete r, ServiceCaisse s, CancellationToken ct)
+                => (await s.FinaliserAsync(societeId, id, r.Reglements, ct)).VersHttp(Results.Ok))
+            .ExigerPermission(CodesPermission.VentesCreer)
+            .ExigerIdempotence();
+
+        societe.MapGet("/ventes/{id:guid}/ticket", async (Guid societeId, Guid id, ServiceCaisse s, CancellationToken ct) => (await s.TicketAsync(societeId, id, ct)).VersHttp(Results.Ok))
+            .ExigerPermission(CodesPermission.VentesLire);
+
         societe.MapGet("/provisions/verification", async (Guid societeId, ServiceProvisions s, CancellationToken ct)
                 => (await s.VerifierProjectionAsync(societeId, ct)).VersHttp(Results.Ok))
             .ExigerPermission(CodesPermission.ProvisionsLire);
@@ -127,3 +164,7 @@ public sealed record ValidationRequete(bool Valider);
 public sealed record DepotRequete(decimal Montant, string? Reference);
 
 public sealed record ConsommationRequete(decimal Montant, string ReferenceVente);
+
+public sealed record CreerVenteRequete(Guid SiteId, Guid? ClientId, TypeVente Type, IReadOnlyList<LigneSaisie> Lignes, decimal RemisePourcent = 0m);
+
+public sealed record FinaliserRequete(IReadOnlyList<ReglementDemande> Reglements);
