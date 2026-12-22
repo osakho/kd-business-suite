@@ -17,4 +17,10 @@ public static class ClesParametres
 
     /// <summary>RM-202 : écart de prix toléré (en %) entre facture et bon de commande.</summary>
     public const string ToleranceRapprochementPrix = "achats.rapprochement.tolerance.prix";
+
+    /// <summary>RM-504 : au-delà de ce montant, seul le PDG valide un remboursement de provision (matrice : 50 000).</summary>
+    public const string SeuilPdgRemboursementProvision = "provisions.remboursement.seuil.pdg";
+
+    /// <summary>RM-501 : durée de validité (heures) d'une dérogation de crédit accordée par le PDG.</summary>
+    public const string ValiditeDerogationCreditHeures = "credit.derogation.validite.heures";
 }

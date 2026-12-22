@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><RootNamespace>KdBusiness.Sales.Application</RootNamespace></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Sales.Domain\Sales.Domain.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\KdBusiness.Contracts\KdBusiness.Contracts.csproj" />
+  </ItemGroup>
+</Project>

@@ -34,6 +34,20 @@ public static class CodesPermission
     public const string ReceptionsEnregistrer = "receptions.enregistrer";
     public const string FacturesFournisseursSaisir = "factures-fournisseurs.saisir";
     public const string PaiementsFournisseursValider = "paiements-fournisseurs.valider";
+    public const string ClientsLire = "clients.lire";
+    public const string ClientsGerer = "clients.gerer";
+    public const string ClientsValiderPlafond = "clients.valider-plafond";
+
+    /// <summary>RM-501 : déblocage d'un client et dérogations de crédit hors plafond. PDG seulement.</summary>
+    public const string CreditDebloquer = "credit.debloquer";
+    public const string ProvisionsLire = "provisions.lire";
+    public const string ProvisionsDeposer = "provisions.deposer";
+    public const string ProvisionsConsommer = "provisions.consommer";
+    public const string ProvisionsDemanderRemboursement = "provisions.demander-remboursement";
+    public const string ProvisionsValiderRemboursement = "provisions.valider-remboursement";
+
+    /// <summary>RM-504 : validation d'un remboursement au-delà du seuil (50 000 MRU par défaut). PDG seulement.</summary>
+    public const string ProvisionsValiderRemboursementMajeur = "provisions.valider-remboursement-majeur";
     public const string ComptabiliteEcrire = "comptabilite.ecrire";
     public const string ValidationsDecider = "validations.decider";
     public const string ReglesValidationModifier = "regles-validation.modifier";
