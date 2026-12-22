@@ -24,12 +24,12 @@ Chaque story a des critères d'acceptation testables et cite les règles `RM-xxx
 | F-04 | Organisation : groupe, sociétés, sites, caisses | M | M | 2 sociétés seedées (KDM, KDB) | livré (groupe, KDM, KDB, sites, caisse ; API lecture + création de site) |
 | F-05 | Identité OIDC + JWT + MFA, permissions `ressource.action` | M | L | endpoint sans policy = test rouge ; admin ne peut pas recevoir de permission financière (RM-008) | partiel : permissions, refus par défaut, RM-008 en domaine ; OIDC à brancher sur Keycloak, persistance des rôles à faire |
 | F-06 | Isolation multi-sociétés (filtre EF + RLS) | M | M | test : utilisateur KDM ne lit aucune donnée KDB (§16 accès inter-sociétés) | livré (filtre EF + RLS + blocage d'écriture, testé) |
-| F-07 | Journal d'audit chaîné append-only | M | M | toute écriture produit une ligne ; altération détectée (RM-001, RM-704) | livré |
+| F-07 | Journal d'audit chaîné append-only | M | M | toute écriture produit une ligne ; altération détectée (RM-001, RM-704) | livré ; lecture par société, filtres et écran de consultation livrés (sans motifs ni valeurs pour l'administrateur technique) ; les lignes du référentiel du groupe, sans société, n'y figurent pas |
 | F-08 | Idempotence des commandes d'écriture | M | S | même `Idempotency-Key` → même réponse, une seule écriture | livré |
 | F-09 | Outbox + Worker + planificateur fuseau Nouakchott | M | M | événement publié une seule fois ; job 18 h 30 déclenché à l'heure locale | livré (planificateur maison, cf. ADR-0006) |
 | F-10 | Paramètres métier audités, séquences de documents | M | S | numéros uniques sous concurrence | livré (paramètres en lecture ; modification validée à faire) |
-| F-11 | Moteur de validation (règles, demandes, décisions) | M | L | créateur ne peut pas valider (RM-007) ; seuil PDG respecté (RM-702) | partiel : domaine + tests ; persistance et API à faire |
-| F-12 | Squelette Angular (auth, i18n FR/AR-RTL/EN, thèmes clair/sombre, client API généré) | M | M | connexion + menu selon permissions | partiel : squelette, menu, i18n, thèmes, écrans tableau de bord, articles, stocks, achats, clients et provisions, mode démonstration local ; connexion OIDC et client API généré à faire |
+| F-11 | Moteur de validation (règles, demandes, décisions) | M | L | créateur ne peut pas valider (RM-007) ; seuil PDG respecté (RM-702) | partiel : domaine + tests ; écran Validations sur les demandes déjà gérées par les modules (remboursements, plafonds, commandes, fournisseurs) ; moteur générique, persistance et API à faire |
+| F-12 | Squelette Angular (auth, i18n FR/AR-RTL/EN, thèmes clair/sombre, client API généré) | M | M | connexion + menu selon permissions | partiel : squelette, menu, i18n, thèmes, écrans tableau de bord, articles, stocks, achats, clients et provisions, validations, audit, mode démonstration local ; connexion OIDC et client API généré à faire |
 | F-13 | Serilog + OpenTelemetry + corrélation | S | S | `CorrelationId` visible du front à l'audit | partiel : Serilog, OpenTelemetry, corrélation jusqu'à l'audit ; export OTLP à brancher |
 
 ## Phase 3 — Marchandises et ventes (en cours, livrée par lots)

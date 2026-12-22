@@ -35,6 +35,7 @@ public static class EnregistrementPersistence
         services.AddDbContext<AuditDbContext>(o => o.UseSqlServer(ChaineConnexion(configuration),
             sql => sql.MigrationsHistoryTable("__EFMigrationsHistory", ConfigurationAudit.Schema)));
         services.AddScoped<VerificateurChaineAudit>();
+        services.AddScoped<LecteurJournalAudit>();
         return services;
     }
 

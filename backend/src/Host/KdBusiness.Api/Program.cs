@@ -116,6 +116,11 @@ namespace KdBusiness.Api
                 .WithTags("Audit")
                 .ExigerPermission(CodesPermission.AuditVerifier);
 
+            app.MapGet("/api/v1/audit/societes/{societeId:guid}/journal", async (Guid societeId, string? domaine, string? action, Guid? utilisateurId, long? avant, LecteurJournalAudit lecteur, CancellationToken ct)
+                    => (await lecteur.LireAsync(societeId, new FiltreJournal(domaine, action, utilisateurId, avant), ct)).VersHttp(Results.Ok))
+                .WithTags("Audit")
+                .ExigerPermission(CodesPermission.AuditLire);
+
             foreach (var module in modules)
             {
                 module.MapperEndpoints(app);

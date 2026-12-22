@@ -10,6 +10,8 @@ import { profilDemoInterceptor } from './core/api/profil-demo.interceptor';
 import { Article, regrouperStock } from './core/api/modeles';
 import { menuPour } from './layout/menu';
 import { operationsPour } from './pages/clients/operations';
+import { changements, lisible } from './pages/audit/changements';
+import { Demande, obstacle, regrouperDemandes, requeteRefus } from './core/validations/demandes';
 
 const profil = (role: string) => PROFILS_DEMO.find((p) => p.role === role)!;
 
@@ -103,5 +105,39 @@ describe('Socle ERP (F-12)', () => {
     expect(operations('CAIS', false)).toEqual(['depot']);
     expect(operations('PDG', false)).toEqual([]);
     expect(operations('PDG', true)).toEqual(['deblocage']);
+  });
+
+  it('validations : jamais sa propre demande, et le gros remboursement est réservé au PDG (RM-007, RM-504)', () => {
+    const session = TestBed.inject(SessionService);
+    const demande = (d: Partial<Demande>): Demande => ({ id: 'd', type: 'remboursement', titre: '', detail: '', montant: 1, devise: 'MRU', demandeurId: 'x', reservePdg: false, lien: '', ...d });
+    const pour = (role: string, d: Partial<Demande>) => {
+      session.connecter(profil(role));
+      return obstacle(demande(d), profil(role).id, (p) => session.aLaPermission(p));
+    };
+    expect(pour('FIN', {})).toBeNull();
+    expect(pour('FIN', { demandeurId: profil('FIN').id })).toBe('sienne');
+    expect(pour('FIN', { reservePdg: true })).toBe('reservePdg');
+    expect(pour('PDG', { reservePdg: true })).toBeNull();
+    expect(pour('FIN', { type: 'commande' })).toBe('autreRole');
+    expect(requeteRefus(demande({ type: 'plafond' }))).toBeNull();
+  });
+
+  it('validations : seules les opérations en attente entrent dans la file', () => {
+    const fournisseur = (id: string, statut: string) => ({ id, code: id, raisonSociale: id, statut, creeParId: 'a' });
+    const bon = (id: string, statut: string) => ({ id, numero: id, fournisseurId: 'f1', devise: 'MRU', total: 5, statut, creeParId: 'a', lignes: [] });
+    const liste = regrouperDemandes({
+      remboursements: [], clients: [], bons: [bon('b1', 'EnAttenteValidation'), bon('b2', 'Valide')], fournisseurs: [fournisseur('f1', 'Actif'), fournisseur('f2', 'EnAttenteValidation')],
+    });
+    expect(liste.map((d) => [d.type, d.id, d.detail])).toEqual([['commande', 'b1', 'f1'], ['fournisseur', 'f2', 'f2']]);
+  });
+
+  it('audit : les champs vides sont écartés et les noms techniques deviennent lisibles', () => {
+    const ligne = {
+      numero: 1, dateUtc: '', utilisateurId: null, correlationId: '', action: 'Modification', entite: 'sales.Client', entiteId: '', motif: null,
+      anciennesValeurs: { PlafondCredit: 100, MotifBlocage: null }, nouvellesValeurs: { PlafondCredit: 200, MotifBlocage: null, Bloque: false },
+    };
+    expect(changements(ligne)).toEqual([{ champ: 'PlafondCredit', avant: 100, apres: 200 }, { champ: 'Bloque', avant: null, apres: false }]);
+    expect(lisible('sales.MouvementProvision')).toBe('Mouvement provision');
+    expect(lisible('DecideParId')).toBe('Decide par');
   });
 });

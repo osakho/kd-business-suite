@@ -16,6 +16,7 @@ public static class Catalogue
         new(P.ParametresLire, false),
         new(P.ParametresValider, true),
         new(P.AuditLire, false),
+        new(P.AuditLireValeurs, true),
         new(P.AuditVerifier, false),
         new(P.UtilisateursGerer, false),
         new(P.ParametresTechniquesGerer, false),
@@ -75,11 +76,11 @@ public static class Catalogue
 
         return
         [
-            Creer("PDG", "Président-directeur général", false, P.OrganisationLire, P.ParametresLire, P.ParametresValider, P.AuditLire, P.AuditVerifier,
+            Creer("PDG", "Président-directeur général", false, P.OrganisationLire, P.ParametresLire, P.ParametresValider, P.AuditLire, P.AuditLireValeurs, P.AuditVerifier,
                 P.UtilisateursGerer, P.VentesLire, P.VentesAnnuler, P.RemisesValider, P.CaisseValiderCloture, P.StocksLire,
                 P.CatalogueLire, P.PrixModifier, P.StocksContrepasser, P.AchatsLire, P.CommandesValider, P.FournisseursValider, P.PaiementsFournisseursValider, P.ValidationsDecider, P.ReglesValidationModifier, P.TableauBordPdgLire,
                 P.ClientsLire, P.ClientsValiderPlafond, P.CreditDebloquer, P.ProvisionsLire, P.ProvisionsValiderRemboursement, P.ProvisionsValiderRemboursementMajeur, P.PaiementsLire),
-            Creer("FIN", "Chef financier", false, P.OrganisationLire, P.ParametresLire, P.AuditLire, P.VentesLire, P.CaisseCloturer,
+            Creer("FIN", "Chef financier", false, P.OrganisationLire, P.ParametresLire, P.AuditLire, P.AuditLireValeurs, P.VentesLire, P.CaisseCloturer,
                 P.CaisseValiderCloture, P.PaiementsFournisseursValider, P.ValidationsDecider, P.StocksLire, P.CatalogueLire, P.StocksContrepasser, P.AchatsLire, P.FournisseursValider,
                 P.ClientsLire, P.ClientsGerer, P.ClientsValiderPlafond, P.ProvisionsLire, P.ProvisionsValiderRemboursement, P.PaiementsLire),
             Creer("VTE", "Responsable ventes", false, P.OrganisationLire, P.CatalogueLire, P.StocksLire, P.VentesLire, P.VentesCreer, P.ClientsLire, P.ClientsGerer,
@@ -89,7 +90,7 @@ public static class Catalogue
             Creer("MAG", "Magasinier", false, P.OrganisationLire, P.CatalogueLire, P.CatalogueModifier, P.StocksLire, P.StocksMouvementer, P.ReceptionsEnregistrer),
             Creer("ACH", "Achats", false, P.OrganisationLire, P.CatalogueLire, P.StocksLire, P.AchatsLire, P.FournisseursGerer, P.CommandesCreer),
             Creer("CPT", "Comptable", false, P.OrganisationLire, P.CatalogueLire, P.AchatsLire, P.FacturesFournisseursSaisir),
-            Creer("AUD", "Auditeur", false, P.OrganisationLire, P.ParametresLire, P.AuditLire, P.AuditVerifier, P.VentesLire, P.StocksLire, P.CatalogueLire),
+            Creer("AUD", "Auditeur", false, P.OrganisationLire, P.ParametresLire, P.AuditLire, P.AuditLireValeurs, P.AuditVerifier, P.VentesLire, P.StocksLire, P.CatalogueLire),
             Creer("ADM", "Administrateur technique", true, P.OrganisationLire, P.OrganisationModifier, P.UtilisateursGerer, P.ParametresTechniquesGerer, P.AuditLire),
         ];
     }

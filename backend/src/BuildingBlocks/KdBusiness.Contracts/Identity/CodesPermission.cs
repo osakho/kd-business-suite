@@ -11,6 +11,8 @@ public static class CodesPermission
     public const string ParametresLire = "parametres.lire";
     public const string ParametresValider = "parametres.valider";
     public const string AuditLire = "audit.lire";
+    /// <summary>Motifs et valeurs avant/après du journal, qui portent des montants : jamais pour l'administrateur technique (RM-008).</summary>
+    public const string AuditLireValeurs = "audit.lire-valeurs";
     public const string AuditVerifier = "audit.verifier";
     public const string UtilisateursGerer = "utilisateurs.gerer";
     public const string ParametresTechniquesGerer = "parametres-techniques.gerer";

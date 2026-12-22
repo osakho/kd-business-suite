@@ -2,6 +2,9 @@ import { Injectable, computed, inject } from '@angular/core';
 import { PROFILS_DEMO } from '../auth/session.service';
 import { TraductionService } from './traduction.service';
 
+/** Traitements automatiques (ContexteSysteme côté API). */
+const ACTEUR_SYSTEME = '00000000-0000-0000-0000-00000000a001';
+
 /** Nombres, montants et dates. Heure métier : Africa/Nouakchott. Chiffres latins aussi en arabe (usage mauritanien). */
 @Injectable({ providedIn: 'root' })
 export class FormatsService {
@@ -26,6 +29,7 @@ export class FormatsService {
 
   /** Nom d'un profil de démonstration, sinon le début de l'identifiant (l'annuaire réel arrive avec F-05). */
   acteur(id: string): string {
+    if (id === ACTEUR_SYSTEME) return this.i18n.t('commun.systeme');
     return PROFILS_DEMO.find((p) => p.id === id)?.nom ?? id.slice(0, 8);
   }
 }
