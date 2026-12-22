@@ -14,6 +14,7 @@ public static class Enregistrement
         services.AjouterModuleDbContext<OrganizationDbContext>(configuration, OrganizationDbContext.NomSchema);
         services.AddScoped<IDepotOrganisation, DepotOrganisation>();
         services.AddScoped<ILectureSocietes, LectureSocietes>();
+        services.AddScoped<ILectureSites, LectureSites>();
         return services;
     }
 }

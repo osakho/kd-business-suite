@@ -73,7 +73,13 @@ erDiagram
 | `inventory.Inventaire` | Id, SocieteId, SiteId, Type (`Tournant`,`Surprise`,`Annuel`), Statut, OuvertParId, ValideParId |
 | `inventory.LigneInventaire` | InventaireId, ArticleId, EmplacementId, QteTheorique, Comptage1, Comptage1ParId, Comptage2, Comptage2ParId, Ecart, MouvementAjustementId |
 
-Valorisation : **coût moyen pondéré** (CMP) par article/société (à valider, cf. décisions).
+Valorisation : **coût moyen pondéré** (CMP, D7). Lot 1 de la phase 3 : CMP tenu **par article et par site** sur
+`SoldeStock` (un transfert transporte le coût du site d'origine) ; choix confirmé le 22/12/2026 (D13).
+
+Implémentation lot 1 (phase 3) : `MouvementStock` et `SoldeStock` portent `SiteId` (le lieu de stockage) en attendant
+les emplacements fins (`EmplacementId`, avec les inventaires V-04). `MouvementStock.SoldeApres` garde le solde après
+chaque mouvement pour expliquer l'historique. Contrepassation = `Type = 'Contrepassation'` + `MouvementLieId`, unique
+par mouvement (index filtré). Trigger `TR_MouvementStock_AjoutSeul` : `UPDATE`/`DELETE` refusés par la base.
 
 ## 4. Achats et fournisseurs
 

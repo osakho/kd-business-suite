@@ -32,21 +32,24 @@ Chaque story a des critères d'acceptation testables et cite les règles `RM-xxx
 | F-12 | Squelette Angular (auth, i18n FR/AR-RTL/EN, thèmes clair/sombre, client API généré) | M | M | connexion + menu selon permissions | partiel : squelette, menu, i18n, thèmes ; connexion OIDC et client API généré à faire |
 | F-13 | Serilog + OpenTelemetry + corrélation | S | S | `CorrelationId` visible du front à l'audit | partiel : Serilog, OpenTelemetry, corrélation jusqu'à l'audit ; export OTLP à brancher |
 
-## Phase 3 — Marchandises et ventes
-| ID | Story | Prio | Taille | Règles |
-|---|---|---|---|---|
-| V-01 | Catalogue, unités et conversions, prix historisés | M | L | RM-105 |
-| V-02 | Mouvements de stock et soldes (projection) | M | L | RM-101..103, RM-106 |
-| V-03 | Vente simultanée du dernier article | M | M | RM-106 (test §16) |
-| V-04 | Inventaires tournants / surprise, double comptage | M | M | RM-104 |
-| V-05 | Alertes de seuil + escalade | S | M | RM-107 |
-| V-06 | Fournisseurs, BC, réceptions, factures, rapprochement 3 voies | M | L | RM-201..204 |
-| V-07 | Clients, plafond de crédit, blocage, déblocage PDG | M | M | RM-501 |
-| V-08 | Provisions (dépôt, consommation, remboursement), concurrence | M | M | RM-502..504 |
-| V-09 | POS : détail/gros, paiement mixte, remises, tickets | M | L | RM-301, RM-302 |
-| V-10 | Retours, avoirs, annulations contrôlées | M | M | RM-302 |
-| V-11 | Paiements : modèle d'encaissement, passerelles simulées, idempotence, webhooks | M | L | RM-307, RM-010 |
-| V-12 | Devis avec validité, expiration, versions | S | M | RM-902 |
+## Phase 3 — Marchandises et ventes (en cours, livrée par lots)
+Lot 1 = socle marchandises (V-01 à V-03). Lots suivants proposés : achats (V-06), clients/crédit/provisions (V-07, V-08),
+caisse et paiements (V-09 à V-11), puis inventaires, alertes, devis (V-04, V-05, V-12).
+
+| ID | Story | Prio | Taille | Règles | Statut |
+|---|---|---|---|---|---|
+| V-01 | Catalogue, unités et conversions, prix historisés | M | L | RM-105 | livré (lot 1) ; validation des baisses de prix > 15 % à brancher sur le moteur de validation (F-11) |
+| V-02 | Mouvements de stock et soldes (projection) | M | L | RM-101..103, RM-106 | livré (lot 1) : registre ajout seul (garde EF + trigger SQL), soldes projetés avec `rowversion`, CMP, transferts, contrepassation, vérification de projection |
+| V-03 | Vente simultanée du dernier article | M | M | RM-106 (test §16) | livré (lot 1) : `Scenario_VenteSimultaneeDernierArticle_UneSeuleReussit_RM106` |
+| V-04 | Inventaires tournants / surprise, double comptage | M | M | RM-104 | à faire |
+| V-05 | Alertes de seuil + escalade | S | M | RM-107 | à faire (seuils déjà portés par l'article, événement `MouvementStockEnregistreIntegration` publié) |
+| V-06 | Fournisseurs, BC, réceptions, factures, rapprochement 3 voies | M | L | RM-201..204 | à faire |
+| V-07 | Clients, plafond de crédit, blocage, déblocage PDG | M | M | RM-501 | à faire |
+| V-08 | Provisions (dépôt, consommation, remboursement), concurrence | M | M | RM-502..504 | à faire |
+| V-09 | POS : détail/gros, paiement mixte, remises, tickets | M | L | RM-301, RM-302 | à faire |
+| V-10 | Retours, avoirs, annulations contrôlées | M | M | RM-302 | à faire |
+| V-11 | Paiements : modèle d'encaissement, passerelles simulées, idempotence, webhooks | M | L | RM-307, RM-010 | à faire |
+| V-12 | Devis avec validité, expiration, versions | S | M | RM-902 | à faire |
 
 ## Phase 4 — Argent et résultat
 Sessions et clôtures de caisse 18 h 30 (RM-303/304), clôture hebdo samedi 20 h (RM-305), verrouillage de période

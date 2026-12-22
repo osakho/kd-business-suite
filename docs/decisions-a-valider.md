@@ -3,6 +3,10 @@
 > **19/12/2026 : Sakho accepte les 12 valeurs proposées.** Elles sont codées comme **paramètres** (module
 > Configuration, `ParametresParDefaut`, et `ReglesParDefaut` pour les seuils D1), jamais en dur : les changer ne
 > demande pas de modifier le code. D5 (plan comptable) reste à confirmer avec l'expert-comptable avant la phase 4.
+>
+> **22/12/2026 : Sakho délègue le choix de D13 et D14** (« Je te laisse prendre le meilleur choix »). Retenu : la
+> proposition déjà codée dans le lot 1 de la phase 3, avec la raison indiquée dans le tableau. Révisable par paramètre
+> ou permission sans réécrire l'historique.
 
 Le cahier demande de signaler ces points avant de développer (instruction finale). Tant qu'un point n'est pas
 validé, le code utilise la **valeur proposée** comme paramètre modifiable, jamais en dur.
@@ -21,3 +25,5 @@ validé, le code utilise la **valeur proposée** comme paramètre modifiable, ja
 | D10 | Fournisseur d'identité | Keycloak auto-hébergé (gratuit) ou Microsoft Entra ID | coût, MFA par SMS/application |
 | D11 | Monorepo (ADR-0001) | un dépôt au départ, séparation possible plus tard | conforme à l'esprit du §16 sans la complexité au début |
 | D12 | Caisse hors ligne | à définir en phase 3 | continuité des ventes en cas de coupure |
+| D13 | Périmètre du CMP | **retenu (22/12/2026, choix délégué)** : par article **et par site** ; alternative écartée : un CMP unique par article et par société | la marge de chaque magasin reflète ses vrais coûts d'achat et de transport ; un transfert transporte le coût du site d'origine |
+| D14 | Qui contrepasse un mouvement de stock | **retenu (22/12/2026, choix délégué)** : permission `stocks.contrepasser` (PDG, chef financier), jamais l'auteur du mouvement (RM-007) | séparation des tâches : celui qui saisit une erreur ne peut pas l'effacer seul, ce qui limite la fraude |

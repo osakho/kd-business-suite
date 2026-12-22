@@ -1,7 +1,9 @@
+using KdBusiness.Catalog.Api;
 using KdBusiness.Configuration.Api;
 using KdBusiness.Infrastructure.Outbox;
 using KdBusiness.Infrastructure.Persistence;
 using KdBusiness.Infrastructure.Web;
+using KdBusiness.Inventory.Api;
 using KdBusiness.Organization.Api;
 using KdBusiness.Worker;
 using Serilog;
@@ -9,7 +11,7 @@ using Serilog;
 var builder = Host.CreateApplicationBuilder(args);
 builder.Services.AddSerilog((_, cfg) => cfg.ReadFrom.Configuration(builder.Configuration).WriteTo.Console(formatProvider: System.Globalization.CultureInfo.InvariantCulture));
 
-IModule[] modules = [new ModuleConfiguration(), new ModuleOrganisation()];
+IModule[] modules = [new ModuleConfiguration(), new ModuleOrganisation(), new ModuleCatalogue(), new ModuleStock()];
 builder.Services.AjouterContexteExecution();
 builder.Services.AjouterSocleTransverse(builder.Configuration);
 foreach (var module in modules)

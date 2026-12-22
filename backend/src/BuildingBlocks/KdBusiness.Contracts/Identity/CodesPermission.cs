@@ -20,8 +20,12 @@ public static class CodesPermission
     public const string RemisesValider = "remises.valider";
     public const string CaisseCloturer = "caisse.cloturer";
     public const string CaisseValiderCloture = "caisse.valider-cloture";
+    public const string CatalogueLire = "catalogue.lire";
+    public const string CatalogueModifier = "catalogue.modifier";
+    public const string PrixModifier = "prix.modifier";
     public const string StocksLire = "stocks.lire";
     public const string StocksMouvementer = "stocks.mouvementer";
+    public const string StocksContrepasser = "stocks.contrepasser";
     public const string PaiementsFournisseursValider = "paiements-fournisseurs.valider";
     public const string ComptabiliteEcrire = "comptabilite.ecrire";
     public const string ValidationsDecider = "validations.decider";

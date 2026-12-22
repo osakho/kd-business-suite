@@ -35,3 +35,12 @@ internal sealed class LectureSocietes(OrganizationDbContext db) : ILectureSociet
         .Select(s => new SocieteResume(s.Id, s.Code, s.RaisonSociale, s.DeviseParDefaut, s.Fuseau))
         .FirstOrDefaultAsync(ct);
 }
+
+/// <summary>Lecture publiée aux autres modules (contrat <see cref="ILectureSites"/>).</summary>
+internal sealed class LectureSites(OrganizationDbContext db) : ILectureSites
+{
+    public Task<SiteResume?> TrouverAsync(Guid societeId, Guid siteId, CancellationToken ct) => db.Sites.AsNoTracking()
+        .Where(s => s.SocieteId == societeId && s.Id == siteId)
+        .Select(s => new SiteResume(s.Id, s.SocieteId, s.Type.ToString(), s.Nom, s.Actif))
+        .FirstOrDefaultAsync(ct);
+}

@@ -87,3 +87,16 @@ internal sealed class MagasinIdempotenceSql(ConfigurationDbContext db, IHorloge 
     public async Task LibererAsync(string cle, Guid utilisateurId, CancellationToken ct)
         => await db.RequetesIdempotentes.Where(r => r.Cle == cle && r.UtilisateurId == utilisateurId && r.Statut == "EnCours").ExecuteDeleteAsync(ct);
 }
+
+/// <summary>Valeur effective d'un paramètre : celle de la société si elle existe, sinon la valeur proposée (D1–D12).</summary>
+internal sealed class LectureParametres(ConfigurationDbContext db) : ILectureParametres
+{
+    public async Task<string> ValeurAsync(Guid societeId, string cle, CancellationToken ct)
+        => await db.Parametres.AsNoTracking()
+               .Where(p => p.SocieteId == societeId && p.Cle == cle)
+               .Select(p => p.Valeur)
+               .FirstOrDefaultAsync(ct)
+           ?? (ParametresParDefaut.Tous.TryGetValue(cle, out var defaut)
+               ? defaut.Valeur
+               : throw new InvalidOperationException($"Paramètre inconnu : « {cle} »."));
+}

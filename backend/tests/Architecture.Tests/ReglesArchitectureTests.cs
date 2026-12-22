@@ -10,7 +10,7 @@ namespace Architecture.Tests;
 public class ReglesArchitectureTests
 {
     private static readonly string[] FrameworksInterditsDansDomain = ["Microsoft.EntityFrameworkCore", "Microsoft.AspNetCore", "Microsoft.Data.SqlClient", "System.Data"];
-    private static readonly string[] Modules = ["Organization", "Configuration", "Identity", "Approvals"];
+    private static readonly string[] Modules = ["Organization", "Configuration", "Identity", "Approvals", "Catalog", "Inventory"];
 
     private static IEnumerable<Assembly> AssembliesSolution()
     {
@@ -41,6 +41,9 @@ public class ReglesArchitectureTests
         Assert.Contains("Organization.Domain", noms);
         Assert.Contains("Approvals.Domain", noms);
         Assert.Contains("Identity.Domain", noms);
+        Assert.Contains("Catalog.Domain", noms);
+        Assert.Contains("Inventory.Domain", noms);
+        Assert.Contains("Inventory.Persistence", noms);
         Assert.Contains("KdBusiness.SharedKernel", noms);
     }
 
@@ -105,6 +108,18 @@ public class ReglesArchitectureTests
             .Select(p => $"{p.DeclaringType!.Name}.{p.Name}")
             .ToList();
         Assert.True(fautifs.Count == 0, "Setter public interdit sur un registre : " + string.Join(", ", fautifs));
+    }
+
+    [Fact]
+    public void Soldes_NOntAucunSetterPublic_RM101()
+    {
+        // Un solde (stock, provision, caisse…) est une projection du registre : il ne varie que par une méthode qui crée le mouvement.
+        var soldes = AssembliesSolution().SelectMany(a => a.GetTypes())
+            .Where(t => t.Namespace?.EndsWith(".Domain", StringComparison.Ordinal) == true && t.Name.StartsWith("Solde", StringComparison.Ordinal) && t.IsClass)
+            .ToList();
+        Assert.Contains(soldes, t => t.Name == "SoldeStock");
+        var fautifs = soldes.SelectMany(t => t.GetProperties().Where(p => p.SetMethod is { IsPublic: true })).Select(p => $"{p.DeclaringType!.Name}.{p.Name}").ToList();
+        Assert.True(fautifs.Count == 0, "Setter public interdit sur un solde : " + string.Join(", ", fautifs));
     }
 
     [Fact]
