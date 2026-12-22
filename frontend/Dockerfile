@@ -6,7 +6,7 @@ RUN npm ci
 COPY . .
 RUN npm run build
 
-FROM nginxinc/nginx-unprivileged:1.29-alpine AS web
+FROM nginxinc/nginx-unprivileged:1.31-alpine AS web
 ENV API_URL=http://api:8080
 COPY nginx.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=build /src/dist/erp/browser /usr/share/nginx/html
