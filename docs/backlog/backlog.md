@@ -33,8 +33,8 @@ Chaque story a des critères d'acceptation testables et cite les règles `RM-xxx
 | F-13 | Serilog + OpenTelemetry + corrélation | S | S | `CorrelationId` visible du front à l'audit | partiel : Serilog, OpenTelemetry, corrélation jusqu'à l'audit ; export OTLP à brancher |
 
 ## Phase 3 — Marchandises et ventes (en cours, livrée par lots)
-Lot 1 = socle marchandises (V-01 à V-03), lot 2 = achats (V-06), lot 3 = clients, crédit et provisions (V-07, V-08). Lots suivants proposés :
-caisse et paiements (V-09 à V-11), puis inventaires, alertes, devis (V-04, V-05, V-12).
+Lot 1 = socle marchandises (V-01 à V-03), lot 2 = achats (V-06), lot 3 = clients, crédit et provisions (V-07, V-08), lot 4 = paiements (V-11). Lots suivants proposés :
+caisse POS (V-09) branchée sur les paiements, retours (V-10), puis inventaires, alertes, devis (V-04, V-05, V-12).
 
 | ID | Story | Prio | Taille | Règles | Statut |
 |---|---|---|---|---|---|
@@ -48,7 +48,7 @@ caisse et paiements (V-09 à V-11), puis inventaires, alertes, devis (V-04, V-05
 | V-08 | Provisions (dépôt, consommation, remboursement), concurrence | M | M | RM-502..504 | livré (lot 3) : registre ajout seul (garde EF + trigger SQL), solde projeté avec `rowversion` et `CHECK (Solde >= 0)`, `Scenario_ConsommationsConcurrentes_SoldeJamaisNegatif_RM503`, remboursement demandé puis validé par un autre (PDG au-delà de 50 000) ; encaissement du dépôt et décaissement du remboursement à relier à la Trésorerie (phase 4) |
 | V-09 | POS : détail/gros, paiement mixte, remises, tickets | M | L | RM-301, RM-302 | à faire |
 | V-10 | Retours, avoirs, annulations contrôlées | M | M | RM-302 | à faire |
-| V-11 | Paiements : modèle d'encaissement, passerelles simulées, idempotence, webhooks | M | L | RM-307, RM-010 | à faire |
+| V-11 | Paiements : modèle d'encaissement, passerelles simulées, idempotence, webhooks | M | L | RM-307, RM-010 | livré (lot 4) : module Paiements, espèces confirmées à la saisie, mobile confirmé seulement par le fournisseur (webhook signé HMAC puis re-vérification, ou interrogation), `Scenario_DoubleConfirmationPaiement_UnSeulEncaissement_RM307`, notifications conservées en ajout seul, simulateur activable hors production ; virement en phase 4 (rapprochement bancaire) ; adaptateurs réels à écrire avec la documentation officielle (D6) |
 | V-12 | Devis avec validité, expiration, versions | S | M | RM-902 | à faire |
 
 ## Phase 4 — Argent et résultat
